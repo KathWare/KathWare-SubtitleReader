@@ -93,13 +93,17 @@ chrome.runtime.onInstalled.addListener(() => {
 // -----------------------------------------------------------------------------
 if (chrome.commands?.onCommand) {
   chrome.commands.onCommand.addListener((command) => {
-    if (command !== "toggle_kathware_subtitlereader") return;
+    const actions = {
+      toggle_kathware_subtitlereader: "toggleExtension",
+      cycle_subtitle_source: "cycleSubtitleSource"
+    };
+    if (!actions[command]) return;
 
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       const tabId = tabs?.[0]?.id;
       if (!tabId) return;
 
-      chrome.tabs.sendMessage(tabId, { action: "toggleExtension" }, () => {
+      chrome.tabs.sendMessage(tabId, { action: actions[command] }, { frameId: 0 }, () => {
         // Si la pestaña no tiene content script (o no es una URL válida), Chrome tira error.
         // Lo ignoramos para no ensuciar la consola del usuario.
         void chrome.runtime.lastError;

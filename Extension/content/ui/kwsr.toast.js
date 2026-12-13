@@ -75,8 +75,8 @@
 
     const div = document.createElement("div");
     div.id = "kw-toast-live";
-    div.setAttribute("role", "status");
-    div.setAttribute("aria-live", "polite");
+    div.setAttribute("role", "alert");
+    div.setAttribute("aria-live", "assertive");
     div.setAttribute("aria-atomic", "true");
 
     Object.assign(div.style, {
@@ -91,32 +91,39 @@
       whiteSpace: "nowrap"
     });
 
-    document.documentElement.appendChild(div);
+    alertHost().appendChild(div);
     S.toastLiveRegion = div;
     return div;
   }
 
+  // Avisos separados de la cola de subtítulos: detenerLectura no los borra.
+  let announceTimer = null;
+  function alertHost() {
+    const full = document.fullscreenElement;
+    return full && !["VIDEO", "IFRAME"].includes(full.tagName) ? full : document.documentElement;
+  }
   function announce(msg) {
     const text = String(msg ?? "").trim();
     if (!text) return;
-
-    // Preferencia: usar la live region global del motor voice
-    // (así no creamos 2 live regions distintas).
-    if (KWSR.voice?.pushToLiveRegion) {
-      try { KWSR.voice.pushToLiveRegion(text); } catch {}
-      return;
-    }
-
-    // Fallback: live region propia
     try {
       const lr = ensureToastLiveRegion();
+      const host = alertHost();
+      if (lr.parentNode !== host) host.appendChild(lr);
+      clearTimeout(announceTimer);
       lr.textContent = "";
-      setTimeout(() => {
-        if (!S.toastLiveRegion) return;
-        S.toastLiveRegion.textContent = text;
-      }, 10);
+      announceTimer = setTimeout(() => {
+        if (S.toastLiveRegion === lr) lr.textContent = text;
+      }, 100);
     } catch {}
   }
+  document.addEventListener("fullscreenchange", () => {
+    const lr = S.toastLiveRegion;
+    if (lr && lr.parentNode !== alertHost()) {
+      const text = lr.textContent;
+      alertHost().appendChild(lr);
+      if (text) announce(text);
+    }
+  });
 
   // -----------------------------------------------------------------------------
   // 3) API pública
@@ -147,6 +154,7 @@
   }
 
   function clear() {
+    clearTimeout(announceTimer);
     try { if (S.toastTimer) clearTimeout(S.toastTimer); } catch {}
     S.toastTimer = null;
 
@@ -163,5 +171,6 @@
   }
 
   KWSR.toast = { notify, clear };
+  ensureToastLiveRegion();
 
 })();

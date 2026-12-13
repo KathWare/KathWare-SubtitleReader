@@ -3,8 +3,8 @@
   "name": "KathWare SubtitleReader",
   "short_name": "KWSR",
   "description": "Lectura automática de subtítulos en plataformas de streaming con accesibilidad real y sin configuración.",
-  "version": "3.1.0.2",
-  "version_name": "3.1.0-beta.3",
+  "version": "3.1.0.3",
+  "version_name": "3.1.0-beta.4",
   "author": "Katherine Vargas (KathWare)",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -66,6 +66,12 @@
         "default": "Alt+Shift+K"
       },
       "description": "Activar o desactivar KathWare SubtitleReader"
+    },
+    "cycle_subtitle_source": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Cambiar fuente de subtítulos: automático, pista, texto, OCR o IA"
     }
   },
   "icons": {

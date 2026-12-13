@@ -82,7 +82,8 @@
   const DEFAULT_HOTKEYS = {
     toggle: { alt: true, shift: true, key: "k" },
     panel:  { alt: true, shift: true, key: "o" },
-    mode:   { alt: true, shift: true, key: "l" }
+    mode:   { alt: true, shift: true, key: "l" },
+    source: { alt: true, shift: true, key: "m" }
   };
 
   // --------------------------------------------------
@@ -100,7 +101,8 @@
     CFG.hotkeys = {
       toggle: { ...DEFAULT_HOTKEYS.toggle, ...(CFG.hotkeys.toggle || {}) },
       panel:  { ...DEFAULT_HOTKEYS.panel,  ...(CFG.hotkeys.panel  || {}) },
-      mode:   { ...DEFAULT_HOTKEYS.mode,   ...(CFG.hotkeys.mode   || {}) }
+      mode:   { ...DEFAULT_HOTKEYS.mode,   ...(CFG.hotkeys.mode   || {}) },
+      source: { ...DEFAULT_HOTKEYS.source, ...(CFG.hotkeys.source || {}) }
     };
   }
 
@@ -134,13 +136,28 @@
   // - Se ejecuta antes que la página.
   // - Solo bloqueamos el evento si realmente usamos el atajo.
   // --------------------------------------------------
+  const recentCommands = new Map();
+  function executeCommand(action) {
+    const now = Date.now();
+    if (recentCommands.has(action) && now - recentCommands.get(action) < 450) return;
+    recentCommands.set(action, now);
+    if (action === "toggleExtension") KWSR.pipeline?.toggleExtension?.();
+    if (action === "cycleSubtitleSource") KWSR.pipeline?.cycleSource?.();
+  }
   document.addEventListener("keydown", (e) => {
+    if (e.repeat) return;
+    if (matchHotkey(e, CFG.hotkeys.source)) {
+      e.preventDefault();
+      e.stopPropagation();
+      executeCommand("cycleSubtitleSource");
+      return;
+    }
     // 1) Toggle ON / OFF
     if (matchHotkey(e, CFG.hotkeys.toggle)) {
       e.preventDefault();
       e.stopPropagation();
       KWSR.log?.("Hotkey toggle (fallback)");
-      KWSR.pipeline?.toggleExtension?.();
+      executeCommand("toggleExtension");
       return;
     }
 
@@ -238,15 +255,21 @@
           return false;
         }
 
+        if (message?.action === "cycleSubtitleSource") {
+          executeCommand("cycleSubtitleSource");
+          safeRespond({ status: "ok" });
+          return false;
+        }
+
         if (message?.action === "toggleExtension") {
-          KWSR.pipeline?.toggleExtension?.();
+          executeCommand("toggleExtension");
           safeRespond({ status: "ok" });
           return false;
         }
 
         if (message?.action === "toggleNarrator") {
           KWSR.warn?.("toggleNarrator deprecated");
-          KWSR.pipeline?.toggleExtension?.();
+          executeCommand("toggleExtension");
           safeRespond({ status: "ok" });
           return false;
         }

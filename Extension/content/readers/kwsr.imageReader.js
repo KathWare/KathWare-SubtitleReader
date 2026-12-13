@@ -97,7 +97,7 @@
         const option = document.createElement('option'); option.value = value; option.textContent = text; select.appendChild(option);
       }
       select.value = S.fuenteSubGlobal || 'auto';
-      select.addEventListener('change', () => { S.fuenteSubGlobal = select.value; api.storage.local.set({ fuenteSub: select.value }); app.pipeline.restartPipeline(); });
+      select.addEventListener('change', () => app.pipeline.setSource(select.value));
       const config = document.createElement('button'); config.type = 'button'; config.textContent = 'Configurar OCR e IA';
       config.addEventListener('click', () => message({ action: 'kwsr.settings' }).catch(error => status(error.message)));
       const info = document.createElement('p'); info.id = 'kwsr-recognition-status'; info.setAttribute('role', 'status'); info.textContent = S.recognitionStatus || 'OCR e IA se activan al elegir su fuente.';

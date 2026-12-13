@@ -40,6 +40,37 @@
 
   const S = KWSR.state;
   const CFG = KWSR.CFG || {};
+  let configReady = false;
+  const readyQueue = [];
+  function whenReady(action) {
+    if (configReady) action();
+    else readyQueue.push(action);
+  }
+  const sources = ["auto", "track", "visual", "ocr", "ai"];
+  const sourceLabels = { auto: "automático", track: "pista del video", visual: "texto del reproductor", ocr: "OCR local", ai: "inteligencia artificial" };
+  function describeState() {
+    const output = { lector: "lector de pantalla", sintetizador: "sintetizador del sistema", off: "desactivada" }[S.modoNarradorGlobal] || "desactivada";
+    const source = sourceLabels[S.fuenteSubGlobal] || sourceLabels.auto;
+    const active = S.extensionActiva ? "activada" : "desactivada";
+    return `SubtitleReader ${active}. Lectura de subtítulos: ${output}. Fuente seleccionada: ${source}.` +
+      (!S.extensionActiva && S.modoNarradorGlobal !== "off" ? " No se leen subtítulos mientras la extensión esté desactivada." : "");
+  }
+  function announceState() {
+    KWSR.toast?.notify?.(describeState(), { durationMs: 6500 });
+  }
+  function setSource(source) {
+    if (!sources.includes(source)) return;
+    S.fuenteSubGlobal = source;
+    KWSR.api?.storage?.local?.set?.({ fuenteSub: source });
+    if (S.extensionActiva) restartPipeline();
+    const select = document.getElementById("kwsr-source");
+    if (select) select.value = source;
+    KWSR.overlay?.updateOverlayStatus?.();
+    announceState();
+  }
+  function cycleSource() {
+    whenReady(() => setSource(sources[(sources.indexOf(S.fuenteSubGlobal) + 1) % sources.length]));
+  }
 
   // --------------------------------------------------
   // Helpers de plataforma
@@ -393,6 +424,7 @@
   // TOGGLE ON / OFF
   // --------------------------------------------------
   function toggleExtension() {
+    if (!configReady) { whenReady(toggleExtension); return; }
     S.extensionActiva = !S.extensionActiva;
 
     const p = getPlatform();
@@ -409,7 +441,7 @@
       S.lastSig = "";
 
       KWSR.voice?.cargarVozES?.();
-      KWSR.toast?.notify?.(`🟢 KathWare ON — ${label}`);
+
 
       markCurrentVideo(KWSR.video?.getMainVideo?.() || null);
       startTimers();
@@ -417,10 +449,11 @@
       rehookTick();
 
     } else {
-      KWSR.toast?.notify?.(`🔴 KathWare OFF — ${label}`);
+
       stopAll();
       setUIVisible(false);
     }
+    announceState();
   }
 
   // --------------------------------------------------
@@ -428,6 +461,7 @@
   // --------------------------------------------------
   function init() {
     const after = () => {
+      configReady = true;
       markCurrentVideo(KWSR.video?.getMainVideo?.() || null);
 
       if (!S.fuenteSubGlobal) S.fuenteSubGlobal = "auto";
@@ -437,6 +471,7 @@
         host: location.hostname,
         platform: getPlatform()
       });
+      for (const action of readyQueue.splice(0)) action();
     };
 
     if (KWSR.storage?.cargarConfigDesdeStorage) {
@@ -451,6 +486,11 @@
   // --------------------------------------------------
   KWSR.pipeline = {
     init,
+    whenReady,
+    describeState,
+    announceState,
+    setSource,
+    cycleSource,
     toggleExtension,
     restartPipeline,
     rehookTick,
