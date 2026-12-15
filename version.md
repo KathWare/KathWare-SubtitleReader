@@ -121,7 +121,7 @@ los ensayos y los proyectos de reproductor se mantienen en desarrollo y en el
 historial de Git. En esa limpieza no modifiqué el código de `Extension/` ni su versión.
 
 Las notas detalladas de desarrollo siguen en
-[el historial de la beta](https://github.com/dragonmoon1522/KathWare-SubtitleReader/blob/3.0.0-beta/version.md).
+[el historial de la beta](https://github.com/KathWare/KathWare-SubtitleReader/blob/3.0.0-beta/version.md).
 Preparar el código o el ZIP no implica publicar la actualización en la tienda.
 
 ## 2.0.0 estable — 07/04/2026

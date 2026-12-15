@@ -238,7 +238,7 @@ y su licencia; README, historial, scripts, pruebas y proyectos de reproductor
 no se cargan ni se empaquetan como parte de la extensión.
 
 En `main` dejo `Extension/`, README, historial y licencia. En
-[`3.0.0-beta`](https://github.com/dragonmoon1522/KathWare-SubtitleReader/tree/3.0.0-beta)
+[`3.0.0-beta`](https://github.com/KathWare/KathWare-SubtitleReader/tree/3.0.0-beta)
 conservo las herramientas y el desarrollo futuro. Accessibility Player y el
 snippet de WPCode Lite tienen sus propios historiales y no forman parte de este ZIP.
 
@@ -249,3 +249,8 @@ detección de idiomas y las funciones experimentales que siguen en beta.
 [Historial de versiones](version.md) · [Licencia](LICENSE.md) ·
 [Sitio del proyecto](https://kathware.com.ar/subtitlereader/) ·
 [Ficha en Chrome Web Store](https://chrome.google.com/webstore/detail/mbdjoamfljkbajlppfpahibnfjdiecbe/)
+
+
+## Ramas del proyecto
+
+[Estado y uso de las ramas](docs/Ramas.md). La estable se mantiene en main y el desarrollo 3.1 en 3.1.0-beta.
