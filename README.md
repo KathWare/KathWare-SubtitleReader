@@ -9,7 +9,7 @@ controles accesibles para los reproductores que todavía los necesitan.
 
 ## Rama de desarrollo: 3.1.0-beta.3
 
-La estable 3.0.0 está en [`main`](https://github.com/dragonmoon1522/KathWare-SubtitleReader/tree/main).
+La estable 3.0.0 está en [`main`](https://github.com/KathWare/KathWare-SubtitleReader/tree/main).
 En esta rama sigo con el desarrollo para próximas versiones. El paquete estable
 lo genero desde `main`; la etiqueta de esta rama sigue siendo beta.
 
@@ -43,7 +43,7 @@ hacerla pasar por estable. El procedimiento está en
 
 La guía de uso, los comandos de NVDA, las recomendaciones de RHVoice y Phonon
 y el plan de Chrome y Edge están en el
-[README de main](https://github.com/dragonmoon1522/KathWare-SubtitleReader/blob/main/README.md).
+[README de main](https://github.com/KathWare/KathWare-SubtitleReader/blob/main/README.md).
 La salida de voz de esta rama también incorpora el volumen independiente.
 En el panel (**Alt+Shift+O**), el modo voz permite elegir voz, velocidad y
 **Volumen del sintetizador** de 0% a 100%. El volumen se conserva y no modifica
@@ -182,3 +182,8 @@ Sitio del proyecto: [KathWare SubtitleReader](https://kathware.com.ar/subtitlere
 
 Licencias: [LAU](https://kathware.com.ar/lau/) y
 [condiciones de uso de KathWare](https://kathware.com.ar/normas-de-uso-y-licencias-de-kathware/).
+
+
+## Ramas del proyecto
+
+[Estado y uso de las ramas](docs/Ramas.md). La estable se mantiene en main y el desarrollo 3.1 en 3.1.0-beta.

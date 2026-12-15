@@ -19,7 +19,7 @@ test('the issue draft preserves comments and removes URL credentials, query and 
   }));
   const url = new URL(result.url), body = url.searchParams.get('body');
   assert.equal(url.origin, 'https://github.com');
-  assert.equal(url.pathname, '/dragonmoon1522/KathWare-SubtitleReader/issues/new');
+  assert.equal(url.pathname, '/KathWare/KathWare-SubtitleReader/issues/new');
   assert.ok(body.includes('Activé los subtítulos y no se leen.'));
   for (const value of ['password', 'token=', 'signature=', '#access']) assert.ok(!body.includes(value), value);
 });
@@ -146,7 +146,7 @@ test('a report with opt-in includes current-tab logs and remains a GitHub draft'
   const f = popupFixture({ technical: true }); f.click('enviarReporte');
   const url = new URL(f.opened[0]), body = url.searchParams.get('body');
   assert.ok(body.includes('Registro actual.')); assert.ok(body.includes('## Diagnóstico'));
-  assert.equal(url.pathname, '/dragonmoon1522/KathWare-SubtitleReader/issues/new');
+  assert.equal(url.pathname, '/KathWare/KathWare-SubtitleReader/issues/new');
   assert.ok(f.messages.filter(message => message.action === 'getDiagnostics').every(message => message.id === 42));
 });
 
