@@ -48,7 +48,7 @@ para otros navegadores:
   las reglas de acceso exclusivo para personas registradas con cuenta válida,
   respeto de las restricciones del servicio y retirada de la funcionalidad ante
   incumplimientos. Ver [el plan específico](audiocinemateca-plan.md).
-- **Versión de la aplicación en inglés.**
+- **Internacionalización futura de la extensión (i18n).** Ver [plan de internacionalización](internacionalizacion.md). Inglés inicial además del español; otros idiomas por catálogos, sin duplicar código.
 - **Detección automática de idiomas.** Por ahora se respeta la voz elegida por
   el usuario o la predeterminada del navegador, sin priorizar español.
 - **Otras ideas y pendientes ya anotados o que surjan:** se conservan para
