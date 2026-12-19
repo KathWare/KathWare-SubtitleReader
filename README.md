@@ -7,6 +7,13 @@ Desarrollé SubtitleReader para escuchar los subtítulos de las plataformas de
 video con un lector de pantalla o con las voces del navegador. También agregué
 controles accesibles para los reproductores que todavía los necesitan.
 
+## Descargas y versiones
+
+- **Chrome:** [instalar desde Chrome Web Store](https://chrome.google.com/webstore/detail/mbdjoamfljkbajlppfpahibnfjdiecbe/).
+- **Edge:** [kathware-subtitlereader-3.0.0-edge.zip](dist/kathware-subtitlereader-3.0.0-edge.zip?raw=true) — paquete 3.0.0 preparado para revisión y pruebas; no afirma publicación en Edge Add-ons.
+- **Firefox:** adaptación y validación pendientes; no hay ZIP listo para presentar.
+- [Todos los paquetes y su estado](dist/README.md) · [Código estable](Extension/) · [Beta 3.1.0](https://github.com/KathWare/KathWare-SubtitleReader/tree/3.1.0-beta).
+
 ## Qué incluye la 3.0.0
 
 - Correcciones para Disney+ / Hive y mejoras de compatibilidad con YouTube,
@@ -201,11 +208,9 @@ los registros guardados usan almacenamiento local del navegador; no uso un
 servidor propio para recibirlos. Al preparar un issue, el texto seleccionado se
 abre en GitHub.
 
-## Chrome y Microsoft Edge: un mismo ZIP
+## Chrome y Microsoft Edge: una fuente estable
 
-Voy a subir primero la 3.0.0 a Chrome Web Store. Si supera la revisión de Google,
-voy a presentar **ese mismo ZIP en Microsoft Edge Add-ons**. Este plan reemplaza
-la espera orientativa de dos semanas que habíamos anotado para Edge.
+El paquete preparado para Edge se genera desde la estable 3.0.0, no desde la beta. El antiguo Chrome.zip era un artefacto histórico desactualizado y no debe usarse para publicar. La instalación de Chrome es a través de su tienda; el ZIP preparado para Edge está en `dist/`. [Revisión de empaquetado y Firefox](docs/Edge-Firefox-3.0.0-readiness.md).
 
 El paquete no contiene `key` ni `update_url` específicos de una tienda. Está
 preparado con Manifest V3 y las APIs que usa esta extensión están disponibles
@@ -237,9 +242,9 @@ El manifest queda en la raíz del ZIP de distribución. Solo incluyo la extensi�
 y su licencia; README, historial, scripts, pruebas y proyectos de reproductor
 no se cargan ni se empaquetan como parte de la extensión.
 
-En `main` dejo `Extension/`, README, historial y licencia. En
-[`3.0.0-beta`](https://github.com/KathWare/KathWare-SubtitleReader/tree/3.0.0-beta)
-conservo las herramientas y el desarrollo futuro. Accessibility Player y el
+En `main` están `Extension/`, `dist/`, README, historial y licencia. En
+[`3.1.0-beta`](https://github.com/KathWare/KathWare-SubtitleReader/tree/3.1.0-beta)
+se concentra el desarrollo futuro; las ramas anteriores conservan su historial. Accessibility Player y el
 snippet de WPCode Lite tienen sus propios historiales y no forman parte de este ZIP.
 
 Para después quedan Flow en vivo, la reorganización por tipo de renderizado,

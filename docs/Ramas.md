@@ -14,3 +14,8 @@ Revisión del 15/12/2026.
 Las ramas de preparación y las anteriores se conservan como antecedentes. Las nuevas revisiones de la beta se hacen sobre 3.1.0-beta. Los cambios divergentes de 3.0.0-beta requieren revisión antes de descartarlos. La integración en beta no publica una versión estable ni envía paquetes a tiendas.
 
 Accessibility Player es una aplicación distinta. Sus archivos históricos en estas ramas no definen la versión de la extensión.
+
+
+## Organización de descargas (18/12/2026)
+
+`release/3.0.0-edge-package` conserva el trabajo de empaquetado; el mismo ZIP ya se encuentra en [dist/](../dist/README.md) de main. No crear otra línea de desarrollo en esa rama. `Chrome.zip` antiguo queda en `dist/history/`. La beta conserva su fuente y sus scripts; no se fusionan funciones de la beta en la estable.
