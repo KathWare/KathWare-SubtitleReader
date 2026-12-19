@@ -14,3 +14,6 @@ Revisión del 15/12/2026.
 Las ramas de preparación y las anteriores se conservan como antecedentes. Las nuevas revisiones de la beta se hacen sobre 3.1.0-beta. Los cambios divergentes de 3.0.0-beta requieren revisión antes de descartarlos. La integración en beta no publica una versión estable ni envía paquetes a tiendas.
 
 Accessibility Player es una aplicación distinta. Sus archivos históricos en estas ramas no definen la versión de la extensión.
+
+
+**18/12/2026:** los paquetes de la estable se encuentran en [dist de main](https://github.com/KathWare/KathWare-SubtitleReader/tree/main/dist). `release/3.0.0-edge-package` se conserva como antecedente de empaquetado. No copiar ZIP estables a esta rama; sus scripts sirven para construir candidatos beta. Los antecedentes de ramas divergentes se mantienen sin borrar.

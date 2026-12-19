@@ -1,15 +1,15 @@
 # KathWare SubtitleReader
 
 **Autora:** Katherine Vargas · [KathWare](https://kathware.com.ar)
-**Documentación actualizada:** 11/12/2026
+**Documentación de organización actualizada:** 18/12/2026
 
 Desarrollé SubtitleReader para escuchar los subtítulos de las plataformas de
 video con un lector de pantalla o con las voces del navegador. También agregué
 controles accesibles para los reproductores que todavía los necesitan.
 
-## Rama de desarrollo: 3.1.0-beta.3
+## Rama de desarrollo: 3.1.0-beta.4
 
-La estable 3.0.0 está en [`main`](https://github.com/KathWare/KathWare-SubtitleReader/tree/main).
+La estable 3.0.0 está en [`main`](https://github.com/KathWare/KathWare-SubtitleReader/tree/main); [descargas estables](https://github.com/KathWare/KathWare-SubtitleReader/tree/main/dist). No usar los builds beta para presentar la 3.0.0 a tiendas.
 En esta rama sigo con el desarrollo para próximas versiones. El paquete estable
 lo genero desde `main`; la etiqueta de esta rama sigue siendo beta.
 
@@ -19,8 +19,7 @@ OCR e IA buscan los subtítulos en toda la imagen del video sin pedir coordenada
 Para IA alcanza con elegir proveedor e ingresar la API key; el modelo se elige
 automáticamente y puede cambiarse desde una lista en opciones avanzadas.
 Accessibility Player comparte el reconocimiento y la salida de voz. La entrega
-sigue en pruebas; no fue publicada en tiendas. La adaptación estable de Firefox
-se genera desde main y mantiene 3.0.0. Edge usa el ZIP estable aprobado para Chrome.
+sigue en pruebas; no fue publicada en tiendas. La adaptación estable de Firefox sigue pendiente y debe partir de main 3.0.0. Edge tiene un paquete preparado desde main, no desde beta; falta confirmar pruebas y presentación.
 
 Además de las correcciones compartidas con la estable, acá mantengo la búsqueda
 ampliada de selectores, la preparación de reportes y las herramientas de medición
@@ -111,9 +110,7 @@ dos semanas de uso estable desde su publicación, evaluaré otros navegadores
 Chromium. Edge recibirá el mismo ZIP después de la aprobación
 de Chrome, con su propia validación. Firefox queda para más adelante.
 
-También quedan para versiones posteriores la organización por tipo de renderizado,
-la integración con Audiocinemateca para personas con cuenta válida, la versión
-en inglés y la detección automática de idiomas.
+También quedan para versiones posteriores las mejoras del registro de renderizadores, la integración con Audiocinemateca para personas con cuenta válida y la **internacionalización de la interfaz de la extensión**: primero español e inglés, luego otros idiomas; separar cadenas y mensajes accesibles del motor. La detección automática de idiomas del contenido es un pendiente distinto.
 
 ## Atajos
 
@@ -173,10 +170,7 @@ ayuda a ubicar el problema; revisá lo que compartís antes de enviarlo.
 - [Lectura en pantalla completa](docs/fullscreen-lectura.md).
 - [Recuperación del sintetizador](docs/tts-recuperacion.md).
 
-Accessibility Player es otro proyecto, con su
-[README](Accessibility-Player/README.md) y su
-[historial propio](Accessibility-Player/version.md). El snippet para WPCode Lite
-tiene su documentación de integración por separado.
+Accessibility Player es otro proyecto. Su [documentación de la variante generada desde esta beta](Accessibility-Player/README.md) y [su historial](Accessibility-Player/version.md) sirven para verificar el código compartido; no constituyen una segunda línea principal de producto. `web/` y `scripts/build_player.py` son insumos vigentes de construcción y no se mueven hasta extraer Media Core con pruebas. La línea independiente del Player, incluida la variante local y el plugin WordPress, se organiza en la carpeta de su proyecto en el repositorio privado de desarrollo de KathWare.
 
 Sitio del proyecto: [KathWare SubtitleReader](https://kathware.com.ar/subtitlereader/).
 
