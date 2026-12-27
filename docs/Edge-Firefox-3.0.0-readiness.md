@@ -6,7 +6,7 @@ Base: main commit 4a91e94a926024b209a962f218070f50f8a3bb5f. Do not use 3.1.0-bet
 
 The old root Chrome.zip (111578 bytes) is stale: its central directory contains Extension/manifest.json instead of manifest.json at the ZIP root, and is missing content/adapters/kwsr.ttsSettings.js referenced by current main. Keep it only as historical; do not submit it.
 
-New candidate: dist/kathware-subtitlereader-3.0.0-edge.zip (310937 bytes, Git blob 6399ea2588520dfe8ec91b61b535bff719c257f2). It includes only the 28 files under main/Extension plus LICENSE.md at archive root, with no beta code. Manifest version 3, version 3.0.0, root manifest, all its 28 resource references exist (some repeated); all 29 entries validated against the fetched source bytes and CRC32. ZIP uses standard STORE compression. Source files and extension behavior unchanged. Verify actual download and load unpacked in Edge; test toggle, voice, subtitles, keyboard, popup, and report before Partner Center. Account access and store review are not established. No submission made by this commit.
+New candidate: dist/kathware-subtitlereader-edge.zip (310937 bytes, Git blob 6399ea2588520dfe8ec91b61b535bff719c257f2). It includes only the 28 files under main/Extension plus LICENSE.md at archive root, with no beta code. Manifest version 3, version 3.0.0, root manifest, all its 28 resource references exist (some repeated); all 29 entries validated against the fetched source bytes and CRC32. ZIP uses standard STORE compression. Source files and extension behavior unchanged. Verify actual download and load unpacked in Edge; test toggle, voice, subtitles, keyboard, popup, and report before Partner Center. Account access and store review are not established. No submission made by this commit.
 
 ## Firefox
 

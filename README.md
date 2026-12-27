@@ -10,7 +10,7 @@ controles accesibles para los reproductores que todavía los necesitan.
 ## Descargas y versiones
 
 - **Chrome:** [instalar desde Chrome Web Store](https://chrome.google.com/webstore/detail/mbdjoamfljkbajlppfpahibnfjdiecbe/).
-- **Edge:** [kathware-subtitlereader-3.0.0-edge.zip](dist/kathware-subtitlereader-3.0.0-edge.zip?raw=true) — paquete 3.0.0 preparado para revisión y pruebas; no afirma publicación en Edge Add-ons.
+- **Edge:** [kathware-subtitlereader-edge.zip](dist/kathware-subtitlereader-edge.zip?raw=true) — paquete 3.0.0 preparado para revisión y pruebas; no afirma publicación en Edge Add-ons.
 - **Firefox:** adaptación y validación pendientes; no hay ZIP listo para presentar.
 - [Todos los paquetes y su estado](dist/README.md) · [Código estable](Extension/) · [Beta 3.1.0](https://github.com/KathWare/KathWare-SubtitleReader/tree/3.1.0-beta).
 

@@ -18,4 +18,4 @@ Accessibility Player es una aplicación distinta. Sus archivos históricos en es
 
 ## Organización de descargas (18/12/2026)
 
-`release/3.0.0-edge-package` conserva el trabajo de empaquetado; el mismo ZIP ya se encuentra en [dist/](../dist/README.md) de main. No crear otra línea de desarrollo en esa rama. `Chrome.zip` antiguo queda en `dist/history/`. La beta conserva su fuente y sus scripts; no se fusionan funciones de la beta en la estable.
+`release/3.0.0-edge-package` conserva el trabajo de empaquetado; el mismo ZIP ya se encuentra en [dist/](../dist/README.md) de main. No crear otra línea de desarrollo en esa rama. El ZIP Chrome anterior está en el historial Git, no en el árbol activo. Los nombres de descarga son fijos; se cambia el contenido por commit. La beta conserva su fuente y sus scripts; no se fusionan funciones de la beta en la estable.
