@@ -1,103 +1,103 @@
-// ----------------------------------------------------
-// KathWare SubtitleReader - kwsr.bootstrap.js
-// ----------------------------------------------------
-//
-// ARCHIVO: bootstrap (arranque)
-// - Es el PRIMER archivo del content-script.
-// - Prepara el objeto compartido, las opciones, el estado y la carga de ajustes.
-//
-// NO debe hacer:
-// - NO UI
-// - NO timers/observers
-// - NO lectura de subtítulos
-//
-// Regla de oro:
-// - Seguro para ejecutar 1 sola vez.
-// - Si se ejecuta 2 veces: bugs graves (duplicados, timers dobles).
-// ----------------------------------------------------
+// KWComment ----------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.bootstrap.js
+// KWComment ----------------------------------------------------
+// KWComment 
+// KWComment ARCHIVO: bootstrap (arranque)
+// KWComment - Es el PRIMER archivo del content-script.
+// KWComment - Prepara el objeto compartido, las opciones, el estado y la carga de ajustes.
+// KWComment 
+// KWComment NO debe hacer:
+// KWComment - NO UI
+// KWComment - NO timers/observers
+// KWComment - NO lectura de subtítulos
+// KWComment 
+// KWComment Regla de oro:
+// KWComment - Seguro para ejecutar 1 sola vez.
+// KWComment - Si se ejecuta 2 veces: bugs graves (duplicados, timers dobles).
+// KWComment ----------------------------------------------------
 
-// PARA UBICARTE
-// Prepara los datos compartidos antes de iniciar los demás archivos.
-// CFG guarda opciones; state guarda lo que está ocurriendo ahora.
-// Por ejemplo: la velocidad es una opción; el video actual es un estado.
-//
+// KWComment PARA UBICARTE
+// KWComment Prepara los datos compartidos antes de iniciar los demás archivos.
+// KWComment CFG guarda opciones; state guarda lo que está ocurriendo ahora.
+// KWComment Por ejemplo: la velocidad es una opción; el video actual es un estado.
+// KWComment 
 
 (() => {
-  // --------------------------------------------------
-  // Guarda anti-doble-carga
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Guarda anti-doble-carga
+  // KWComment --------------------------------------------------
   if (window.KWSR) return;
 
-  // --------------------------------------------------
-  // Detección de API de extensión
-  // - Chromium: chrome
-  // - Firefox: browser (a veces también chrome)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Detección de API de extensión
+  // KWComment - Chromium: chrome
+  // KWComment - Firefox: browser (a veces también chrome)
+  // KWComment --------------------------------------------------
   const api =
     (typeof chrome !== "undefined" && chrome?.runtime) ? chrome :
     (typeof browser !== "undefined" && browser?.runtime) ? browser :
     null;
   const manifest = api?.runtime?.getManifest?.() || {};
 
-  // --------------------------------------------------
-  // Objeto central KWSR (namespace)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Objeto central KWSR (namespace)
+  // KWComment --------------------------------------------------
   const KWSR = {
     version: manifest.version_name || manifest.version || "3.0.0",
     api,
 
-    // ------------------------------------------------
-    // CFG: configuración técnica (defaults)
-    // - No es estado vivo.
-    // - Se puede pisar desde storage o debug.
-    // ------------------------------------------------
+    // KWComment ------------------------------------------------
+    // KWComment CFG: configuración técnica (defaults)
+    // KWComment - No es estado vivo.
+    // KWComment - Se puede pisar desde storage o debug.
+    // KWComment ------------------------------------------------
     CFG: {
-      // Debug
+      // KWComment Debug
       debug: false,
       debugVisual: false,
 
-      // Logs remotos (opt-in)
+      // KWComment Logs remotos (opt-in)
       allowRemoteLogs: false,
 
-      // Hotkeys (si se usa, viene de storage)
+      // KWComment Hotkeys (si se usa, viene de storage)
       hotkeys: null,
 
-      // Timings (coherentes con pipeline actual)
+      // KWComment Timings (coherentes con pipeline actual)
       rehookMs: 900,
       pollMsTrack: 450,
       pollMsVisual: 650,
       visualReselectMs: 2600,
       adaptersMs: 1200,
 
-      // Controles del reproductor
+      // KWComment Controles del reproductor
       seekSmall: 5,
       seekBig: 10,
       volStep: 0.05,
 
-      // Dedupe / anti-eco (global)
+      // KWComment Dedupe / anti-eco (global)
       echoMs: 380,
       cooldownMs: 650,
 
-      // TRACK
+      // KWComment TRACK
       trackEchoMs: 350,
 
-      // TTS watchdog
+      // KWComment TTS watchdog
       ttsEchoMs: 350,
       ttsStartTimeoutMs: 10000,
       ttsWatchdogMs: 15000,
       ttsRetryDelayMs: 500,
       ttsMaxRetries: 1,
 
-      // UI
+      // KWComment UI
       autoOpenPanelOnSubs: false,
       overlayShowText: false
     },
 
-    // ------------------------------------------------
-    // state: estado vivo del sistema
-    // ------------------------------------------------
+    // KWComment ------------------------------------------------
+    // KWComment state: estado vivo del sistema
+    // KWComment ------------------------------------------------
     state: {
-      // Overlay / UI
+      // KWComment Overlay / UI
       overlayRoot: null,
       overlayPanel: null,
       overlayPill: null,
@@ -105,30 +105,30 @@
       overlayText: null,
       overlayModoSelect: null,
 
-      // Toast
+      // KWComment Toast
       toastEl: null,
       toastTimer: null,
       toastLiveRegion: null,
 
-      // Settings usuario
+      // KWComment Settings usuario
       extensionActiva: false,
-      modoNarradorGlobal: "lector", // lector | sintetizador | off
-      fuenteSubGlobal: "auto",      // auto | track | visual
+      modoNarradorGlobal: "lector", // KWComment lector | sintetizador | off
+      fuenteSubGlobal: "auto",      // KWComment auto | track | visual
       trackIndexGlobal: 0,
 
-      // Fuente efectiva real (decidida por pipeline)
+      // KWComment Fuente efectiva real (decidida por pipeline)
       effectiveFuente: "visual",
 
-      // Motor de lectura
+      // KWComment Motor de lectura
       voiceES: null,
       liveRegion: null,
 
-      // Video / track actual
+      // KWComment Video / track actual
       currentVideo: null,
       currentVideoKey: "",
       currentTrack: null,
 
-      // Timers / observers
+      // KWComment Timers / observers
       pollTimerTrack: null,
       rehookTimer: null,
       pollTimerVisual: null,
@@ -138,7 +138,7 @@
       visualObserver: null,
       visualObserverActive: false,
 
-      // VISUAL
+      // KWComment VISUAL
       visualNode: null,
       visualSelectors: null,
       visualSelectorUsed: null,
@@ -146,19 +146,19 @@
       visualDirtyAt: 0,
       _visualScheduled: false,
 
-      // Dedupe global (voice)
+      // KWComment Dedupe global (voice)
       lastEmitText: "",
       lastEmitAt: 0,
       lastEmitStrictKey: "",
       lastEmitLooseKey: "",
       lastEmitVideoTimeSec: null,
 
-      // TRACK dedupe (track.js)
+      // KWComment TRACK dedupe (track.js)
       lastTrackSeen: "",
       lastTrackKey: "",
       lastTrackAt: 0,
 
-      // VISUAL dedupe (visual.js)
+      // KWComment VISUAL dedupe (visual.js)
       lastVisualSeen: "",
       _visualLastAt: 0,
       _visualLastText: "",
@@ -167,25 +167,25 @@
       _visualLastLoose: "",
       _visualLastVideoTimeSec: null,
 
-      // Rehook
+      // KWComment Rehook
       lastSig: "",
 
-      // Plataformas no accesibles (adapter)
+      // KWComment Plataformas no accesibles (adapter)
       lastNonAccControlsSig: "",
       lastNonAccLabeledCount: 0,
       nonAccMenuObserver: null,
-      nonAccMenusProcessed: null // lazy init en el adapter
+      nonAccMenusProcessed: null // KWComment lazy init en el adapter
     }
   };
 
-  // Exponer KWSR globalmente
+  // KWComment Exponer KWSR globalmente
   window.KWSR = KWSR;
 
-  // --------------------------------------------------
-  // Sistema de logs
-  // - console solo si debug
-  // - remoto solo si allowRemoteLogs (opt-in)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Sistema de logs
+  // KWComment - console solo si debug
+  // KWComment - remoto solo si allowRemoteLogs (opt-in)
+  // KWComment --------------------------------------------------
   const safeStringify = (x) => {
     try {
       if (typeof x === "string") return x;
@@ -230,10 +230,10 @@
     KWSR.emitLog("error", { msg: toMsg(a) });
   };
 
-  // --------------------------------------------------
-  // Storage loader
-  // - Lee configuración persistida y aplica sobre CFG/state.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Storage loader
+  // KWComment - Lee configuración persistida y aplica sobre CFG/state.
+  // KWComment --------------------------------------------------
   KWSR.storage = {
     cargarConfigDesdeStorage(cb) {
       if (!KWSR.api?.storage?.local) {

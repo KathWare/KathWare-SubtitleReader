@@ -1,99 +1,99 @@
-// ----------------------------------------------------
-// KathWare SubtitleReader - kwsr.hotkeys.js
-// ----------------------------------------------------
-//
-// OBJETIVO
-// --------
-// Este módulo es el “puente” entre:
-//
-// 1) Teclas presionadas dentro de la página (hotkeys fallback).
-// 2) Mensajes que llegan desde background o popup (MV3).
-// 3) El inicio del motor principal: al final llama KWSR.pipeline.init().
-//
-// RUTA DE LECTURA RÁPIDA (para no perderse)
-// ----------------------------------------
-// 1) DEFAULT_HOTKEYS + matchHotkey()  -> cómo detectamos atajos.
-// 2) Listener keydown (captura)       -> qué acciones dispara.
-// 3) runtime.onMessage listener       -> órdenes externas.
-// 4) Export mínimo + pipeline.init()  -> conexión con el core.
-//
-// POR QUÉ EXISTE UN "FALLBACK" DE HOTKEYS
-// --------------------------------------
-// En MV3, chrome.commands (definido en el manifest) funciona,
-// pero puede fallar según:
-// - navegador
-// - layout de teclado
-// - sistema operativo
-// - foco de la página
-//
-// Por eso escuchamos keydown directamente en el documento
-// como mecanismo de respaldo.
-//
-// PRINCIPIOS IMPORTANTES (accesibilidad + estabilidad)
-// ----------------------------------------------------
-// - Usamos Alt + Shift (sin Ctrl) para evitar conflictos con lectores de pantalla.
-// - Cuando la extensión está OFF: NO creamos UI.
-// - Cuando está ON: habilitamos panel y hotkeys del reproductor.
-//
-// ZONA DELICADA (mensajes MV3)
-// ----------------------------
-// - En onMessage: solo retornamos true si realmente respondemos async.
-// - Si respondemos async, SIEMPRE garantizamos sendResponse,
-//   usando un safety-timeout para evitar warnings.
-//
-// GLOSARIO MINI (sin humo)
-// ------------------------
-// - fallback: mecanismo de respaldo.
-// - async: algo que termina más tarde.
-// - capturing: escuchar eventos antes que la página.
-// ----------------------------------------------------
+// KWComment ----------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.hotkeys.js
+// KWComment ----------------------------------------------------
+// KWComment 
+// KWComment OBJETIVO
+// KWComment --------
+// KWComment Este módulo es el “puente” entre:
+// KWComment 
+// KWComment 1) Teclas presionadas dentro de la página (hotkeys fallback).
+// KWComment 2) Mensajes que llegan desde background o popup (MV3).
+// KWComment 3) El inicio del motor principal: al final llama KWSR.pipeline.init().
+// KWComment 
+// KWComment RUTA DE LECTURA RÁPIDA (para no perderse)
+// KWComment ----------------------------------------
+// KWComment 1) DEFAULT_HOTKEYS + matchHotkey()  -> cómo detectamos atajos.
+// KWComment 2) Listener keydown (captura)       -> qué acciones dispara.
+// KWComment 3) runtime.onMessage listener       -> órdenes externas.
+// KWComment 4) Export mínimo + pipeline.init()  -> conexión con el core.
+// KWComment 
+// KWComment POR QUÉ EXISTE UN "FALLBACK" DE HOTKEYS
+// KWComment --------------------------------------
+// KWComment En MV3, chrome.commands (definido en el manifest) funciona,
+// KWComment pero puede fallar según:
+// KWComment - navegador
+// KWComment - layout de teclado
+// KWComment - sistema operativo
+// KWComment - foco de la página
+// KWComment 
+// KWComment Por eso escuchamos keydown directamente en el documento
+// KWComment como mecanismo de respaldo.
+// KWComment 
+// KWComment PRINCIPIOS IMPORTANTES (accesibilidad + estabilidad)
+// KWComment ----------------------------------------------------
+// KWComment - Usamos Alt + Shift (sin Ctrl) para evitar conflictos con lectores de pantalla.
+// KWComment - Cuando la extensión está OFF: NO creamos UI.
+// KWComment - Cuando está ON: habilitamos panel y hotkeys del reproductor.
+// KWComment 
+// KWComment ZONA DELICADA (mensajes MV3)
+// KWComment ----------------------------
+// KWComment - En onMessage: solo retornamos true si realmente respondemos async.
+// KWComment - Si respondemos async, SIEMPRE garantizamos sendResponse,
+// KWComment   usando un safety-timeout para evitar warnings.
+// KWComment 
+// KWComment GLOSARIO MINI (sin humo)
+// KWComment ------------------------
+// KWComment - fallback: mecanismo de respaldo.
+// KWComment - async: algo que termina más tarde.
+// KWComment - capturing: escuchar eventos antes que la página.
+// KWComment ----------------------------------------------------
 
-// PARA UBICARTE
-// Convierte atajos y mensajes del navegador en acciones.
-// Un listener es una función que espera un evento, como pulsar una tecla.
-// Para seguir una acción, empezá por el comentario HOTKEYS IN-PAGE.
-//
+// KWComment PARA UBICARTE
+// KWComment Convierte atajos y mensajes del navegador en acciones.
+// KWComment Un listener es una función que espera un evento, como pulsar una tecla.
+// KWComment Para seguir una acción, empezá por el comentario HOTKEYS IN-PAGE.
+// KWComment 
 
 (() => {
-  // --------------------------------------------------
-  // GUARDA DE DOBLE CARGA
-  // --------------------------------------------------
-  // - Si window.KWSR no existe, no hacemos nada.
-  // - Si este módulo ya fue cargado (KWSR.hotkeys existe),
-  //   salimos para evitar duplicar listeners.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment GUARDA DE DOBLE CARGA
+  // KWComment --------------------------------------------------
+  // KWComment - Si window.KWSR no existe, no hacemos nada.
+  // KWComment - Si este módulo ya fue cargado (KWSR.hotkeys existe),
+  // KWComment   salimos para evitar duplicar listeners.
+  // KWComment --------------------------------------------------
   const KWSR = window.KWSR;
   if (!KWSR || KWSR.hotkeys) return;
 
   const S = KWSR.state;
   const CFG = KWSR.CFG;
 
-  // --------------------------------------------------
-  // HOTKEYS POR DEFECTO (sin Ctrl)
-  // --------------------------------------------------
-  // - Toggle ON/OFF: Alt + Shift + K
-  // - Abrir/Cerrar panel: Alt + Shift + O
-  // - Cambiar modo: Alt + Shift + L
-  //
-  // Nota:
-  // El comando del manifest también usa Alt+Shift+K.
-  // Esto es el fallback in-page.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment HOTKEYS POR DEFECTO (sin Ctrl)
+  // KWComment --------------------------------------------------
+  // KWComment - Toggle ON/OFF: Alt + Shift + K
+  // KWComment - Abrir/Cerrar panel: Alt + Shift + O
+  // KWComment - Cambiar modo: Alt + Shift + L
+  // KWComment 
+  // KWComment Nota:
+  // KWComment El comando del manifest también usa Alt+Shift+K.
+  // KWComment Esto es el fallback in-page.
+  // KWComment --------------------------------------------------
   const DEFAULT_HOTKEYS = {
     toggle: { alt: true, shift: true, key: "k" },
     panel:  { alt: true, shift: true, key: "o" },
     mode:   { alt: true, shift: true, key: "l" }
   };
 
-  // --------------------------------------------------
-  // MERGE DE HOTKEYS
-  // --------------------------------------------------
-  // - Si no hay hotkeys custom -> usamos defaults.
-  // - Si hay hotkeys custom -> mergeamos con defaults.
-  //
-  // Motivo:
-  // El usuario puede cambiar solo una parte sin romper todo.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment MERGE DE HOTKEYS
+  // KWComment --------------------------------------------------
+  // KWComment - Si no hay hotkeys custom -> usamos defaults.
+  // KWComment - Si hay hotkeys custom -> mergeamos con defaults.
+  // KWComment 
+  // KWComment Motivo:
+  // KWComment El usuario puede cambiar solo una parte sin romper todo.
+  // KWComment --------------------------------------------------
   if (!CFG.hotkeys) {
     CFG.hotkeys = { ...DEFAULT_HOTKEYS };
   } else {
@@ -104,16 +104,16 @@
     };
   }
 
-  // --------------------------------------------------
-  // matchHotkey(event, hotkey)
-  // --------------------------------------------------
-  // Devuelve true si:
-  // - La tecla coincide
-  // - Alt y Shift coinciden
-  // - NO se presionan Ctrl ni Meta
-  //
-  // Normalizamos e.key a minúsculas.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment matchHotkey(event, hotkey)
+  // KWComment --------------------------------------------------
+  // KWComment Devuelve true si:
+  // KWComment - La tecla coincide
+  // KWComment - Alt y Shift coinciden
+  // KWComment - NO se presionan Ctrl ni Meta
+  // KWComment 
+  // KWComment Normalizamos e.key a minúsculas.
+  // KWComment --------------------------------------------------
   function matchHotkey(e, hk) {
     const key = String(e.key || "").toLowerCase();
     const hkKey = String(hk?.key || "").toLowerCase();
@@ -127,15 +127,15 @@
     );
   }
 
-  // --------------------------------------------------
-  // HOTKEYS IN-PAGE (fallback)
-  // --------------------------------------------------
-  // Listener keydown en modo captura:
-  // - Se ejecuta antes que la página.
-  // - Solo bloqueamos el evento si realmente usamos el atajo.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment HOTKEYS IN-PAGE (fallback)
+  // KWComment --------------------------------------------------
+  // KWComment Listener keydown en modo captura:
+  // KWComment - Se ejecuta antes que la página.
+  // KWComment - Solo bloqueamos el evento si realmente usamos el atajo.
+  // KWComment --------------------------------------------------
   document.addEventListener("keydown", (e) => {
-    // 1) Toggle ON / OFF
+    // KWComment 1) Toggle ON / OFF
     if (matchHotkey(e, CFG.hotkeys.toggle)) {
       e.preventDefault();
       e.stopPropagation();
@@ -144,7 +144,7 @@
       return;
     }
 
-    // 2) Ciclar modo (lector / sintetizador / off)
+    // KWComment 2) Ciclar modo (lector / sintetizador / off)
     if (matchHotkey(e, CFG.hotkeys.mode)) {
       e.preventDefault();
       e.stopPropagation();
@@ -171,7 +171,7 @@
       return;
     }
 
-    // 3) Abrir / cerrar panel (solo si está ON)
+    // KWComment 3) Abrir / cerrar panel (solo si está ON)
     if (matchHotkey(e, CFG.hotkeys.panel)) {
       if (!S.extensionActiva) return;
 
@@ -187,14 +187,14 @@
       return;
     }
 
-    // 4) Hotkeys del reproductor (si existen)
+    // KWComment 4) Hotkeys del reproductor (si existen)
     if (KWSR.overlay?.handlePlayerHotkeys?.(e)) return;
 
   }, true);
 
-  // --------------------------------------------------
-  // MENSAJES DESDE BACKGROUND / POPUP
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment MENSAJES DESDE BACKGROUND / POPUP
+  // KWComment --------------------------------------------------
   const api = KWSR.api;
   if (api?.runtime?.onMessage) {
     api.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -298,17 +298,17 @@
     });
   }
 
-  // --------------------------------------------------
-  // EXPORT MÍNIMO
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment EXPORT MÍNIMO
+  // KWComment --------------------------------------------------
   KWSR.hotkeys = { matchHotkey };
 
-  // --------------------------------------------------
-  // ENTRYPOINT FINAL
-  // --------------------------------------------------
-  // Inicializa el pipeline del core.
-  // El pipeline decide si crear UI o no.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment ENTRYPOINT FINAL
+  // KWComment --------------------------------------------------
+  // KWComment Inicializa el pipeline del core.
+  // KWComment El pipeline decide si crear UI o no.
+  // KWComment --------------------------------------------------
   KWSR.pipeline?.init?.();
 
 })();

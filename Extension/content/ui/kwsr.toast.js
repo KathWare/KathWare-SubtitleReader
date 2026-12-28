@@ -1,31 +1,31 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.toast.js
-// -----------------------------------------------------------------------------
-//
-// Qué es esto:
-// - Un "toast" es un cartelito breve (visual) que aparece y desaparece,
-//   para avisar cosas como "ON", "OFF", "falló la voz", etc.
-//
-// Qué hace este módulo:
-// 1) Crea un toast visual (#kw-toast) cuando hace falta (lazy).
-// 2) Anuncia accesible (SR/braille) de forma independiente a subtítulos:
-//
-//    Preferencia:
-//    - Si existe KWSR.voice.pushToLiveRegion(): lo usamos (UN solo live region global).
-//
-//    Fallback:
-//    - Si voice aún no está disponible, creamos una live region propia (#kw-toast-live).
-//
-// Importante:
-// - No debe romper si la extensión está OFF.
-// - Debe ser fácil de excluir del motor VISUAL (por id).
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.toast.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment 
+// KWComment Qué es esto:
+// KWComment - Un "toast" es un cartelito breve (visual) que aparece y desaparece,
+// KWComment   para avisar cosas como "ON", "OFF", "falló la voz", etc.
+// KWComment 
+// KWComment Qué hace este módulo:
+// KWComment 1) Crea un toast visual (#kw-toast) cuando hace falta (lazy).
+// KWComment 2) Anuncia accesible (SR/braille) de forma independiente a subtítulos:
+// KWComment 
+// KWComment    Preferencia:
+// KWComment    - Si existe KWSR.voice.pushToLiveRegion(): lo usamos (UN solo live region global).
+// KWComment 
+// KWComment    Fallback:
+// KWComment    - Si voice aún no está disponible, creamos una live region propia (#kw-toast-live).
+// KWComment 
+// KWComment Importante:
+// KWComment - No debe romper si la extensión está OFF.
+// KWComment - Debe ser fácil de excluir del motor VISUAL (por id).
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Muestra y anuncia avisos breves, por ejemplo al activar la extensión.
-// aria-live es una zona cuyo texto puede anunciar el lector de pantalla.
-// Buscá notify para seguir el recorrido de un aviso.
-//
+// KWComment PARA UBICARTE
+// KWComment Muestra y anuncia avisos breves, por ejemplo al activar la extensión.
+// KWComment aria-live es una zona cuyo texto puede anunciar el lector de pantalla.
+// KWComment Buscá notify para seguir el recorrido de un aviso.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -33,18 +33,18 @@
 
   const S = KWSR.state;
 
-  // -----------------------------------------------------------------------------
-  // 1) Toast visual
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 1) Toast visual
+  // KWComment -----------------------------------------------------------------------------
   function ensureToastEl() {
     if (S.toastEl) return S.toastEl;
 
     const el = document.createElement("div");
     el.id = "kw-toast";
 
-    // Importante:
-    // - Evitamos aria-live acá para NO provocar lecturas “dobles”
-    //   (la parte accesible la manejamos por live region dedicada).
+    // KWComment Importante:
+    // KWComment - Evitamos aria-live acá para NO provocar lecturas “dobles”
+    // KWComment   (la parte accesible la manejamos por live region dedicada).
     el.setAttribute("role", "presentation");
 
     Object.assign(el.style, {
@@ -67,9 +67,9 @@
     return el;
   }
 
-  // -----------------------------------------------------------------------------
-  // 2) Live region fallback (solo si no existe KWSR.voice.pushToLiveRegion)
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 2) Live region fallback (solo si no existe KWSR.voice.pushToLiveRegion)
+  // KWComment -----------------------------------------------------------------------------
   function ensureToastLiveRegion() {
     if (S.toastLiveRegion) return S.toastLiveRegion;
 
@@ -100,14 +100,14 @@
     const text = String(msg ?? "").trim();
     if (!text) return;
 
-    // Preferencia: usar la live region global del motor voice
-    // (así no creamos 2 live regions distintas).
+    // KWComment Preferencia: usar la live region global del motor voice
+    // KWComment (así no creamos 2 live regions distintas).
     if (KWSR.voice?.pushToLiveRegion) {
       try { KWSR.voice.pushToLiveRegion(text); } catch {}
       return;
     }
 
-    // Fallback: live region propia
+    // KWComment Fallback: live region propia
     try {
       const lr = ensureToastLiveRegion();
       lr.textContent = "";
@@ -118,9 +118,9 @@
     } catch {}
   }
 
-  // -----------------------------------------------------------------------------
-  // 3) API pública
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 3) API pública
+  // KWComment -----------------------------------------------------------------------------
   function notify(msg, opts = {}) {
     const text = String(msg ?? "").trim();
     if (!text) return;
@@ -155,7 +155,7 @@
       S.toastEl = null;
     }
 
-    // Solo removemos el fallback live region si lo creamos nosotros
+    // KWComment Solo removemos el fallback live region si lo creamos nosotros
     if (S.toastLiveRegion) {
       try { S.toastLiveRegion.remove(); } catch {}
       S.toastLiveRegion = null;

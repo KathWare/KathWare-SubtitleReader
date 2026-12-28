@@ -1,20 +1,20 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.openShadowCaptions.js
-// -----------------------------------------------------------------------------
-// Fallback visual para subtítulos renderizados dentro de Shadow DOM abierto.
-//
-// Objetivo:
-// - no crear otro lector por plataforma;
-// - reutilizar el pipeline y la voz existentes;
-// - intervenir solo cuando el texto visual vive dentro de un shadowRoot;
-// - cubrir renderizadores Hive/Disney y otros motores que adopten Shadow DOM.
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.openShadowCaptions.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment Fallback visual para subtítulos renderizados dentro de Shadow DOM abierto.
+// KWComment 
+// KWComment Objetivo:
+// KWComment - no crear otro lector por plataforma;
+// KWComment - reutilizar el pipeline y la voz existentes;
+// KWComment - intervenir solo cuando el texto visual vive dentro de un shadowRoot;
+// KWComment - cubrir renderizadores Hive/Disney y otros motores que adopten Shadow DOM.
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Busca subtítulos dentro de componentes con una estructura interna separada.
-// Shadow DOM abierto = estructura interna que JavaScript puede consultar.
-// Buscá collectShadowRoots para encontrarla y getCandidate para elegir texto.
-//
+// KWComment PARA UBICARTE
+// KWComment Busca subtítulos dentro de componentes con una estructura interna separada.
+// KWComment Shadow DOM abierto = estructura interna que JavaScript puede consultar.
+// KWComment Buscá collectShadowRoots para encontrarla y getCandidate para elegir texto.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;

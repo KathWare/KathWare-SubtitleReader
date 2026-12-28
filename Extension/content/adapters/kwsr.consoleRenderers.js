@@ -1,24 +1,24 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.consoleRenderers.js
-// -----------------------------------------------------------------------------
-// Capa de compatibilidad para 3.0.0.
-//
-// Porta a la extensión comportamientos ya validados en la consola sin hacer
-// todavía el refactor estructural, reservado para una versión posterior.
-//
-// Incluye:
-// - YouTube: lectura visual incremental por frases.
-// - Flow / THEOplayer: lectura visual incremental por frases.
-// - Selectores visuales ya probados para Video.js / Percipio y PlayKit / Kaltura.
-//
-// La arquitectura de motores por tipo de renderizado queda para otra entrega.
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.consoleRenderers.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment Capa de compatibilidad para 3.0.0.
+// KWComment 
+// KWComment Porta a la extensión comportamientos ya validados en la consola sin hacer
+// KWComment todavía el refactor estructural, reservado para una versión posterior.
+// KWComment 
+// KWComment Incluye:
+// KWComment - YouTube: lectura visual incremental por frases.
+// KWComment - Flow / THEOplayer: lectura visual incremental por frases.
+// KWComment - Selectores visuales ya probados para Video.js / Percipio y PlayKit / Kaltura.
+// KWComment 
+// KWComment La arquitectura de motores por tipo de renderizado queda para otra entrega.
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Lee el texto que va creciendo en YouTube y Flow, evitando repetir lo anterior.
-// delta = parte nueva; buffer = texto guardado hasta enviarlo a lectura.
-// Ejemplo: "Hola" pasa a "Hola María"; la parte nueva es "María".
-//
+// KWComment PARA UBICARTE
+// KWComment Lee el texto que va creciendo en YouTube y Flow, evitando repetir lo anterior.
+// KWComment delta = parte nueva; buffer = texto guardado hasta enviarlo a lectura.
+// KWComment Ejemplo: "Hola" pasa a "Hola María"; la parte nueva es "María".
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -51,8 +51,8 @@
     }
   };
 
-  // YouTube conserva la frase pendiente para actualizar palabras y puntuación
-  // antes de leerla; los índices separan el texto visible del que ya se entregó.
+  // KWComment YouTube conserva la frase pendiente para actualizar palabras y puntuación
+  // KWComment antes de leerla; los índices separan el texto visible del que ya se entregó.
   const state = {
     observer: null,
     scheduled: false,
@@ -67,9 +67,9 @@
   const YOUTUBE_LIMIT_MS = 850;
   const YOUTUBE_GAP_MS = 250;
 
-  // Flow puede completar una palabra mientras desplaza la línea anterior.
-  // words conserva también lo pendiente que ya salió de pantalla; rawStart
-  // ubica la línea visible y sentCount separa las palabras ya entregadas.
+  // KWComment Flow puede completar una palabra mientras desplaza la línea anterior.
+  // KWComment words conserva también lo pendiente que ya salió de pantalla; rawStart
+  // KWComment ubica la línea visible y sentCount separa las palabras ya entregadas.
   const flow = {
     raw: "", markers: "", words: [], rawStart: 0, sentCount: 0, speakerEnds: [],
     settleTimer: null, limitTimer: null, limitDue: null, since: 0, changedAt: 0,
@@ -119,7 +119,7 @@
   }
 
   function cleanFlowText(text) {
-    // > y >> son marcas de cambio de hablante que también llegan por partes.
+    // KWComment > y >> son marcas de cambio de hablante que también llegan por partes.
     return normalize(normalize(text).replace(/(^|\s)>+(?=\s|$)/g, " "));
   }
 
@@ -129,9 +129,9 @@
     return before === after || (canGrow && before && after.startsWith(before) && !/[.!?…:;,]$/.test(previous));
   }
 
-  // Alineamos el final anterior con el principio actual. La última palabra
-  // anterior puede crecer: «EL DO» y «EL DOLOR» siguen siendo la misma línea.
-  // No buscamos coincidencias en mitad del texto nuevo.
+  // KWComment Alineamos el final anterior con el principio actual. La última palabra
+  // KWComment anterior puede crecer: «EL DO» y «EL DOLOR» siguen siendo la misma línea.
+  // KWComment No buscamos coincidencias en mitad del texto nuevo.
   function captionOverlap(previous, current) {
     for (let size = Math.min(previous.length, current.length); size > 0; size--) {
       const start = previous.length - size;
@@ -139,14 +139,14 @@
         return start;
       }
     }
-    // Una corrección dentro de la misma línea puede no conservar todo el final.
-    // Antes preferimos el solapamiento completo, aunque repita la primera palabra.
+    // KWComment Una corrección dentro de la misma línea puede no conservar todo el final.
+    // KWComment Antes preferimos el solapamiento completo, aunque repita la primera palabra.
     if (captionWordMatches(previous[0], current[0], previous.length === 1)) return 0;
     return -1;
   }
 
   function trimFlowHistory() {
-    // Lo ya leído y fuera de pantalla no hace falta para la próxima comparación.
+    // KWComment Lo ya leído y fuera de pantalla no hace falta para la próxima comparación.
     const count = Math.min(flow.rawStart, flow.sentCount);
     if (!count) return;
     flow.words = flow.words.slice(count);
@@ -172,9 +172,9 @@
     }
     const prev = wordsOf(memory.raw), curr = wordsOf(current);
     const start = captionOverlap(prev, curr);
-    // Una cola larga de la línea anterior indica desplazamiento. No usar esta
-    // memoria para una frase completa idéntica ni para coincidencias cortas:
-    // podrían ser repeticiones reales del diálogo después de un vacío.
+    // KWComment Una cola larga de la línea anterior indica desplazamiento. No usar esta
+    // KWComment memoria para una frase completa idéntica ni para coincidencias cortas:
+    // KWComment podrían ser repeticiones reales del diálogo después de un vacío.
     if (start <= 0 || prev.length - start < 3) return;
     flow.raw = memory.raw;
     flow.markers = memory.markers;
@@ -185,8 +185,8 @@
     logFlow("gap", { phase: "continued", gapMs: Date.now() - memory.emptySince, overlapWords: prev.length - start });
   }
 
-  // Los marcadores de hablante no se leen, pero sí terminan la frase anterior.
-  // Guardar sus posiciones permite conservarlas al desplazarse las líneas.
+  // KWComment Los marcadores de hablante no se leen, pero sí terminan la frase anterior.
+  // KWComment Guardar sus posiciones permite conservarlas al desplazarse las líneas.
   function updateFlowSpeakers(source, start) {
     const ends = flow.speakerEnds.filter(end => end <= start);
     let count = 0;
@@ -248,8 +248,8 @@
     }
     const boundary = flowBoundary();
     if (boundary) {
-      // Juntar cambios próximos ("MAMÁ! PAPÁ!") sin retener una frase terminada
-      // mientras siguen llegando palabras de la próxima.
+      // KWComment Juntar cambios próximos ("MAMÁ! PAPÁ!") sin retener una frase terminada
+      // KWComment mientras siguen llegando palabras de la próxima.
       if (flow.boundaryDue === null) flow.boundaryDue = now + FLOW_BOUNDARY_MAX_MS;
       const due = Math.min(flow.changedAt + FLOW_BOUNDARY_QUIET_MS, flow.boundaryDue);
       flow.boundaryTimer = setTimeout(() => {
@@ -262,8 +262,8 @@
     }
     flow.settleTimer = setTimeout(() => {
       flow.settleTimer = null;
-      // Una letra final puede seguir creciendo aunque el origen se detenga.
-      // El espacio, la puntuación o el fin de cue confirman su terminación.
+      // KWComment Una letra final puede seguir creciendo aunque el origen se detenga.
+      // KWComment El espacio, la puntuación o el fin de cue confirman su terminación.
       if (/^\p{L}$/u.test(fp(flow.words.at(-1)))) return;
       flushFlow("stable");
     }, Math.max(0, flow.changedAt + FLOW_SETTLE_MS - now));
@@ -271,7 +271,7 @@
       flow.limitTimer = setTimeout(() => {
         flow.limitTimer = null;
         const ready = flowBoundary();
-        // Si no hay puntuación, acotar la espera conservando la palabra final.
+        // KWComment Si no hay puntuación, acotar la espera conservando la palabra final.
         if (flushFlow(ready?.reason || "continuous", ready?.end ?? flow.words.length - 1)) {
           queueFlowDelivery();
         } else {
@@ -285,8 +285,8 @@
     const source = normalize(picked.text);
     const current = cleanFlowText(source);
     if (!current) {
-      // El reproductor puede retirar los nodos antes de colocar sus reemplazos.
-      // Confirmamos que el vacío persiste antes de olvidar lo ya leído.
+      // KWComment El reproductor puede retirar los nodos antes de colocar sus reemplazos.
+      // KWComment Confirmamos que el vacío persiste antes de olvidar lo ya leído.
       if (flow.raw && flow.emptySince === null) {
         clearFlowTimers(true);
         flow.emptySince = Date.now();
@@ -297,8 +297,8 @@
             resetFlow("inactive");
             return;
           }
-          // Releer el DOM evita confirmar un vacío si el texto volvió antes
-          // que el observador o el sondeo pudieran avisarnos.
+          // KWComment Releer el DOM evita confirmar un vacío si el texto volvió antes
+          // KWComment que el observador o el sondeo pudieran avisarnos.
           const next = getRendererText("flow");
           if (cleanFlowText(next.text)) {
             pollFlow(next);
@@ -342,8 +342,8 @@
     const start = overlap < 0 ? 0 : flow.rawStart + overlap;
     updateFlowSpeakers(source, start);
     const updated = [...flow.words.slice(0, start), ...newWords];
-    // Si el origen completa una palabra después de haberla leído, repetimos
-    // solo desde esa corrección; el prefijo sin cambios no vuelve a salir.
+    // KWComment Si el origen completa una palabra después de haberla leído, repetimos
+    // KWComment solo desde esa corrección; el prefijo sin cambios no vuelve a salir.
     for (let i = start; i < Math.min(flow.sentCount, updated.length); i++) {
       if (fp(flow.words[i]) !== fp(updated[i])) {
         flow.sentCount = i;
@@ -433,8 +433,8 @@
         if (!text || looksLikeNoise(el, text)) continue;
 
         const key = fp(text);
-        // En YouTube dos segmentos distintos pueden repetir una palabra de
-        // forma intencional («arriba, abajo, arriba»), o contener solo una coma.
+        // KWComment En YouTube dos segmentos distintos pueden repetir una palabra de
+        // KWComment forma intencional («arriba, abajo, arriba»), o contener solo una coma.
         if (p !== "youtube" && (!key || seen.has(key))) continue;
         seen.add(key);
         parts.push(text);
@@ -462,8 +462,8 @@
     }
   }
 
-  // Se conserva esta utilidad de diagnóstico. La lectura usa las palabras
-  // pendientes completas, para poder corregirlas sin concatenar sus versiones.
+  // KWComment Se conserva esta utilidad de diagnóstico. La lectura usa las palabras
+  // KWComment pendientes completas, para poder corregirlas sin concatenar sus versiones.
   function getDelta(previous, current) {
     previous = cleanYouTubeText(previous);
     current = cleanYouTubeText(current);
@@ -504,8 +504,8 @@
     state.sentCount -= count;
   }
 
-  // Entrega un prefijo de las palabras pendientes. Un plazo continuo conserva
-  // el temporizador de pausa para que la última palabra no quede sin entregar.
+  // KWComment Entrega un prefijo de las palabras pendientes. Un plazo continuo conserva
+  // KWComment el temporizador de pausa para que la última palabra no quede sin entregar.
   function flush(reason = "flush", end = state.words.length) {
     if (reason === "continuous") {
       clearTimeout(state.limitTimer);
@@ -537,8 +537,8 @@
         boundary = { end: i + 1, reason: "soft" };
       }
       if (length >= 140 && i - state.sentCount >= 2) {
-        // Preferir una pausa natural; con texto continuo, no cortar la última
-        // palabra visible porque todavía puede estar en formación.
+        // KWComment Preferir una pausa natural; con texto continuo, no cortar la última
+        // KWComment palabra visible porque todavía puede estar en formación.
         return boundary || (i < state.words.length - 1 ? { end: i + 1, reason: "limit" } : null);
       }
     }
@@ -553,8 +553,8 @@
     if (boundary) flush(boundary.reason, boundary.end);
     if (state.sentCount >= state.words.length) return;
     state.flushTimer = setTimeout(() => flush("pause"), YOUTUBE_PAUSE_MS);
-    // Este límite se inicia con la primera palabra pendiente y no se reinicia
-    // al llegar más palabras. La pausa por sí sola podía demorar toda la frase.
+    // KWComment Este límite se inicia con la primera palabra pendiente y no se reinicia
+    // KWComment al llegar más palabras. La pausa por sí sola podía demorar toda la frase.
     if (state.limitTimer === null) {
       if (state.limitDue === null) {
         state.since = Date.now();
@@ -658,15 +658,15 @@
     }
   }
 
-  // Cancela la espera y borra el texto pendiente al reiniciar este lector.
-  // Así el contenido anterior no se mezcla con una nueva sesión.
+  // KWComment Cancela la espera y borra el texto pendiente al reiniciar este lector.
+  // KWComment Así el contenido anterior no se mezcla con una nueva sesión.
   function resetLiveState(reason = "manual") {
     resetFlow(reason);
     resetYouTube(reason);
   }
 
-  // Extiende la lista 2.x con renderizadores ya probados en consola.
-  // No cambia la arquitectura: solo suma selectores de compatibilidad.
+  // KWComment Extiende la lista 2.x con renderizadores ya probados en consola.
+  // KWComment No cambia la arquitectura: solo suma selectores de compatibilidad.
   const originalPlatformSelectors = KWSR.platforms?.platformSelectors?.bind(KWSR.platforms);
   if (originalPlatformSelectors) {
     KWSR.platforms.platformSelectors = (p) => {

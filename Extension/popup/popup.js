@@ -1,19 +1,19 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - popup.js
-// Popup informativo + configuración básica
-//
-// El popup NO decide:
-// - fuente de subtítulos (track / visual)
-// - pista activa
-//
-// Todo eso se detecta automáticamente en el content script.
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - popup.js
+// KWComment Popup informativo + configuración básica
+// KWComment 
+// KWComment El popup NO decide:
+// KWComment - fuente de subtítulos (track / visual)
+// KWComment - pista activa
+// KWComment 
+// KWComment Todo eso se detecta automáticamente en el content script.
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Conecta los ajustes de la ventana de la extensión con la página abierta.
-// popup = ventana que aparece al pulsar el icono de la extensión.
-// Buscá notifyContentScript para ver cómo avisa a la página de un cambio.
-//
+// KWComment PARA UBICARTE
+// KWComment Conecta los ajustes de la ventana de la extensión con la página abierta.
+// KWComment popup = ventana que aparece al pulsar el icono de la extensión.
+// KWComment Buscá notifyContentScript para ver cómo avisa a la página de un cambio.
+// KWComment 
 
 document.addEventListener("DOMContentLoaded", () => {
   const api =
@@ -35,9 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const GITHUB_OWNER = "dragonmoon1522";
   const GITHUB_REPO = "KathWare-SubtitleReader";
 
-  // ---------------------------------------------------------------------------
-  // Helpers
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Helpers
+  // KWComment ---------------------------------------------------------------------------
 
   function withActiveTab(cb) {
     try {
@@ -58,17 +58,17 @@ document.addEventListener("DOMContentLoaded", () => {
         api.tabs.sendMessage(
           tab.id,
           { action: "updateSettings" },
-          () => void api.runtime.lastError // silenciar si no hay content script
+          () => void api.runtime.lastError // KWComment silenciar si no hay content script
         );
       } catch {
-        // Silencioso
+        // KWComment Silencioso
       }
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // Cargar configuración
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Cargar configuración
+  // KWComment ---------------------------------------------------------------------------
 
   try {
     api.storage.local.get(["modoNarrador"], (data) => {
@@ -77,12 +77,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   } catch {
-    // Silencioso
+    // KWComment Silencioso
   }
 
-  // ---------------------------------------------------------------------------
-  // Guardar modo de lectura
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Guardar modo de lectura
+  // KWComment ---------------------------------------------------------------------------
 
   modoNarrador?.addEventListener("change", () => {
     try {
@@ -91,13 +91,13 @@ document.addEventListener("DOMContentLoaded", () => {
         notifyContentScript
       );
     } catch {
-      // Silencioso
+      // KWComment Silencioso
     }
   });
 
-  // ---------------------------------------------------------------------------
-  // Reporte de errores
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Reporte de errores
+  // KWComment ---------------------------------------------------------------------------
 
   function inferPlatformFromUrl(url) {
     try {
@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       api.tabs.create({ url });
     } catch {
-      // Silencioso
+      // KWComment Silencioso
     }
   }
 

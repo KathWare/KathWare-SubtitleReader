@@ -1,54 +1,54 @@
-// ----------------------------------------------------
-// KathWare SubtitleReader - kwsr.platforms.js
-// ----------------------------------------------------
-//
-// QUÉ HACE ESTE MÓDULO
-// -------------------
-// Este archivo NO lee subtítulos ni crea UI.
-// Solo describe el “mapa del mundo” donde corre la extensión.
-//
-// Concretamente hace 4 cosas:
-//
-// 1) Detecta en qué plataforma estamos (según hostname).
-// 2) Devuelve un nombre amigable para mostrar al usuario.
-// 3) Define “capacidades” por plataforma (flags).
-// 4) Define selectores CSS para lectura VISUAL.
-//
-// CONCEPTO CLAVE
-// --------------
-// - TRACK  = leer pistas del <video> (video.textTracks).
-// - VISUAL = leer texto renderizado en pantalla (DOM).
-//
-// Este módulo NO decide qué usar:
-// solo informa al pipeline.
-// ----------------------------------------------------
+// KWComment ----------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.platforms.js
+// KWComment ----------------------------------------------------
+// KWComment 
+// KWComment QUÉ HACE ESTE MÓDULO
+// KWComment -------------------
+// KWComment Este archivo NO lee subtítulos ni crea UI.
+// KWComment Solo describe el “mapa del mundo” donde corre la extensión.
+// KWComment 
+// KWComment Concretamente hace 4 cosas:
+// KWComment 
+// KWComment 1) Detecta en qué plataforma estamos (según hostname).
+// KWComment 2) Devuelve un nombre amigable para mostrar al usuario.
+// KWComment 3) Define “capacidades” por plataforma (flags).
+// KWComment 4) Define selectores CSS para lectura VISUAL.
+// KWComment 
+// KWComment CONCEPTO CLAVE
+// KWComment --------------
+// KWComment - TRACK  = leer pistas del <video> (video.textTracks).
+// KWComment - VISUAL = leer texto renderizado en pantalla (DOM).
+// KWComment 
+// KWComment Este módulo NO decide qué usar:
+// KWComment solo informa al pipeline.
+// KWComment ----------------------------------------------------
 
-// PARA UBICARTE
-// Reúne los sitios reconocidos y las reglas para encontrar sus subtítulos.
-// Un selector CSS es una dirección para buscar elementos en la página.
-// Por ejemplo, "#video-player div > p" busca párrafos dentro del player.
-//
+// KWComment PARA UBICARTE
+// KWComment Reúne los sitios reconocidos y las reglas para encontrar sus subtítulos.
+// KWComment Un selector CSS es una dirección para buscar elementos en la página.
+// KWComment Por ejemplo, "#video-player div > p" busca párrafos dentro del player.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
   if (!KWSR || KWSR.platforms) return;
 
-  // --------------------------------------------------
-  // Hostname normalizado
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Hostname normalizado
+  // KWComment --------------------------------------------------
   function host() {
     return (location.hostname || "").toLowerCase();
   }
 
-  // --------------------------------------------------
-  // getPlatform()
-  // --------------------------------------------------
-  // Determina la plataforma a partir del hostname.
-  //
-  // Nota de diseño:
-  // - Acá solo listamos plataformas de streaming / video.
-  // - No mezclamos “apps”, “noticias”, etc.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment getPlatform()
+  // KWComment --------------------------------------------------
+  // KWComment Determina la plataforma a partir del hostname.
+  // KWComment 
+  // KWComment Nota de diseño:
+  // KWComment - Acá solo listamos plataformas de streaming / video.
+  // KWComment - No mezclamos “apps”, “noticias”, etc.
+  // KWComment --------------------------------------------------
   function getPlatform() {
     const h = host();
 
@@ -75,11 +75,11 @@
     return "generic";
   }
 
-  // --------------------------------------------------
-  // platformLabel()
-  // --------------------------------------------------
-  // Nombre “humano” para mostrar en UI, logs y toasts.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment platformLabel()
+  // KWComment --------------------------------------------------
+  // KWComment Nombre “humano” para mostrar en UI, logs y toasts.
+  // KWComment --------------------------------------------------
   function platformLabel(p) {
     return ({
       netflix: "Netflix",
@@ -105,21 +105,21 @@
     })[p] || "Sitio";
   }
 
-  // --------------------------------------------------
-  // platformCapabilities()
-  // --------------------------------------------------
-  // “Interruptores” por plataforma.
-  //
-  // IMPORTANTE:
-  // - Esto NO ejecuta lógica.
-  // - Solo informa al pipeline qué ayudas conviene activar.
-  //
-  // Capabilities:
-  // - keepAlive: simular interacción para mostrar controles.
-  // - nonAccessibleFixes: agregar aria-label/roles/tabindex.
-  // - visualDocObserver: observar documentElement (DOM volátil).
-  // - freezeWhenTimeNotMoving: evitar loops cuando el tiempo no avanza.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment platformCapabilities()
+  // KWComment --------------------------------------------------
+  // KWComment “Interruptores” por plataforma.
+  // KWComment 
+  // KWComment IMPORTANTE:
+  // KWComment - Esto NO ejecuta lógica.
+  // KWComment - Solo informa al pipeline qué ayudas conviene activar.
+  // KWComment 
+  // KWComment Capabilities:
+  // KWComment - keepAlive: simular interacción para mostrar controles.
+  // KWComment - nonAccessibleFixes: agregar aria-label/roles/tabindex.
+  // KWComment - visualDocObserver: observar documentElement (DOM volátil).
+  // KWComment - freezeWhenTimeNotMoving: evitar loops cuando el tiempo no avanza.
+  // KWComment --------------------------------------------------
   function platformCapabilities(p) {
     const caps = {
       keepAlive: false,
@@ -128,23 +128,23 @@
       freezeWhenTimeNotMoving: false
     };
 
-    // Controles que se esconden al mirar video
+    // KWComment Controles que se esconden al mirar video
     if (["netflix", "max", "disney", "prime", "paramount", "hulu", "peacock"].includes(p)) {
       caps.keepAlive = true;
     }
 
-    // Plataformas con UI poco accesible
+    // KWComment Plataformas con UI poco accesible
     if (p === "flow" || p === "twitch") {
       caps.keepAlive = true;
       caps.nonAccessibleFixes = true;
     }
 
-    // DOM extremadamente dinámico
+    // KWComment DOM extremadamente dinámico
     if (p === "disney" || p === "vix") {
       caps.visualDocObserver = true;
     }
 
-    // Renderizan captions aun con tiempo “quieto”
+    // KWComment Renderizan captions aun con tiempo “quieto”
     if (p === "netflix" || p === "max") {
       caps.freezeWhenTimeNotMoving = true;
     }
@@ -152,32 +152,32 @@
     return caps;
   }
 
-  // --------------------------------------------------
-  // platformSelectors()
-  // --------------------------------------------------
-  // Lista de selectores CSS para lectura VISUAL.
-  //
-  // Regla de oro:
-  // - Preferir nodos “hoja” (texto real).
-  // - Evitar contenedores gigantes o "*".
-  // - Menos ruido = menos duplicados.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment platformSelectors()
+  // KWComment --------------------------------------------------
+  // KWComment Lista de selectores CSS para lectura VISUAL.
+  // KWComment 
+  // KWComment Regla de oro:
+  // KWComment - Preferir nodos “hoja” (texto real).
+  // KWComment - Evitar contenedores gigantes o "*".
+  // KWComment - Menos ruido = menos duplicados.
+  // KWComment --------------------------------------------------
   function platformSelectors(p) {
 
-    // ------------------------------
-    // ViX / Lura - líneas visuales agrupadas
-    // La clase del contenedor es dinámica. El selector sólo localiza las líneas;
-    // kwsr.visual.js reconstruye el grupo por su padre estructural.
-    // ------------------------------
+    // KWComment ------------------------------
+    // KWComment ViX / Lura - líneas visuales agrupadas
+    // KWComment La clase del contenedor es dinámica. El selector sólo localiza las líneas;
+    // KWComment kwsr.visual.js reconstruye el grupo por su padre estructural.
+    // KWComment ------------------------------
     if (p === "vix") {
       return [
         "#video-player div > p"
       ];
     }
 
-    // ------------------------------
-    // Flow (THEOplayer)
-    // ------------------------------
+    // KWComment ------------------------------
+    // KWComment Flow (THEOplayer)
+    // KWComment ------------------------------
     if (p === "flow") {
       return [
         ".theoplayer-texttracks .theoplayer-texttrack-cue",
@@ -189,9 +189,9 @@
       ];
     }
 
-    // ------------------------------
-    // Max
-    // ------------------------------
+    // KWComment ------------------------------
+    // KWComment Max
+    // KWComment ------------------------------
     if (p === "max") {
       return [
         "[data-testid='cueBoxRowTextCue']",
@@ -204,9 +204,9 @@
       ];
     }
 
-    // ------------------------------
-    // Netflix
-    // ------------------------------
+    // KWComment ------------------------------
+    // KWComment Netflix
+    // KWComment ------------------------------
     if (p === "netflix") {
       return [
         ".player-timedtext-text-container span",
@@ -218,9 +218,9 @@
       ];
     }
 
-    // ------------------------------
-    // Disney+
-    // ------------------------------
+    // KWComment ------------------------------
+    // KWComment Disney+
+    // KWComment ------------------------------
     if (p === "disney") {
       return [
         "timed-text-override-region .hive-subtitle-renderer-line",
@@ -236,9 +236,9 @@
       ];
     }
 
-    // ------------------------------
-    // YouTube
-    // ------------------------------
+    // KWComment ------------------------------
+    // KWComment YouTube
+    // KWComment ------------------------------
     if (p === "youtube") {
       return [
         ".ytp-caption-segment",
@@ -247,9 +247,9 @@
       ];
     }
 
-    // ------------------------------
-    // Genérico (último recurso)
-    // ------------------------------
+    // KWComment ------------------------------
+    // KWComment Genérico (último recurso)
+    // KWComment ------------------------------
     return [
       ".plyr__captions .plyr__caption",
       ".plyr__captions span",
@@ -261,9 +261,9 @@
     ];
   }
 
-  // --------------------------------------------------
-  // EXPORT
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment EXPORT
+  // KWComment --------------------------------------------------
   KWSR.platforms = {
     getPlatform,
     platformLabel,

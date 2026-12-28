@@ -1,38 +1,38 @@
-// ----------------------------------------------------
-// KathWare SubtitleReader - kwsr.pipeline.js
-// ----------------------------------------------------
-//
-// QUÉ ES ESTE ARCHIVO
-// -------------------
-// Este módulo es el “director de orquesta” del sistema.
-// En vez de hacer cosas por sí solo, decide:
-//
-// - cuándo la extensión está ON u OFF
-// - si usamos subtítulos TRACK o VISUAL
-// - qué timers están activos
-// - cuándo reiniciar motores
-// - cómo evitar lecturas duplicadas
-//
-// Pensalo como un coordinador, no como un motor.
-//
-// OBJETIVO CLAVE
-// --------------
-// - Evitar duplicados de lectura
-// - Evitar timers corriendo de más
-// - Reaccionar bien a cambios reales de video
-//
-// CONCEPTO IMPORTANTE
-// -------------------
-// "Pipeline" = flujo de ejecución.
-// No es un loop infinito descontrolado,
-// sino una secuencia de decisiones bien delimitadas.
-// ----------------------------------------------------
+// KWComment ----------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.pipeline.js
+// KWComment ----------------------------------------------------
+// KWComment 
+// KWComment QUÉ ES ESTE ARCHIVO
+// KWComment -------------------
+// KWComment Este módulo es el “director de orquesta” del sistema.
+// KWComment En vez de hacer cosas por sí solo, decide:
+// KWComment 
+// KWComment - cuándo la extensión está ON u OFF
+// KWComment - si usamos subtítulos TRACK o VISUAL
+// KWComment - qué timers están activos
+// KWComment - cuándo reiniciar motores
+// KWComment - cómo evitar lecturas duplicadas
+// KWComment 
+// KWComment Pensalo como un coordinador, no como un motor.
+// KWComment 
+// KWComment OBJETIVO CLAVE
+// KWComment --------------
+// KWComment - Evitar duplicados de lectura
+// KWComment - Evitar timers corriendo de más
+// KWComment - Reaccionar bien a cambios reales de video
+// KWComment 
+// KWComment CONCEPTO IMPORTANTE
+// KWComment -------------------
+// KWComment "Pipeline" = flujo de ejecución.
+// KWComment No es un loop infinito descontrolado,
+// KWComment sino una secuencia de decisiones bien delimitadas.
+// KWComment ----------------------------------------------------
 
-// PARA UBICARTE
-// Coordina encendido, video y forma de obtener los subtítulos.
-// TRACK usa pistas del video; VISUAL usa texto dibujado en la página.
-// Buscá pickEffectiveSource para la elección y restartPipeline para el reinicio.
-//
+// KWComment PARA UBICARTE
+// KWComment Coordina encendido, video y forma de obtener los subtítulos.
+// KWComment TRACK usa pistas del video; VISUAL usa texto dibujado en la página.
+// KWComment Buscá pickEffectiveSource para la elección y restartPipeline para el reinicio.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -41,9 +41,9 @@
   const S = KWSR.state;
   const CFG = KWSR.CFG || {};
 
-  // --------------------------------------------------
-  // Helpers de plataforma
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Helpers de plataforma
+  // KWComment --------------------------------------------------
   const getPlatform = () =>
     KWSR.platforms?.getPlatform?.() || "generic";
 
@@ -53,9 +53,9 @@
   const getCaps = (p) =>
     KWSR.platforms?.platformCapabilities?.(p) || {};
 
-  // --------------------------------------------------
-  // Timings seguros (fallbacks)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Timings seguros (fallbacks)
+  // KWComment --------------------------------------------------
   const POLL_TRACK_MS =
     Number.isFinite(CFG.pollMsTrack) ? CFG.pollMsTrack : 450;
 
@@ -71,13 +71,13 @@
   const VISUAL_RESELECT_MS =
     Number.isFinite(CFG.visualReselectMs) ? CFG.visualReselectMs : 2600;
 
-  // --------------------------------------------------
-  // CAMBIO REAL DE VIDEO
-  // --------------------------------------------------
-  // Algunas plataformas reutilizan el mismo <video>
-  // pero cambian el contenido (src).
-  // Por eso usamos una "key" del contenido.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment CAMBIO REAL DE VIDEO
+  // KWComment --------------------------------------------------
+  // KWComment Algunas plataformas reutilizan el mismo <video>
+  // KWComment pero cambian el contenido (src).
+  // KWComment Por eso usamos una "key" del contenido.
+  // KWComment --------------------------------------------------
   function getVideoContentKey(v) {
     try {
       if (!v) return "noVideo";
@@ -103,9 +103,9 @@
     S.currentVideoKey = getVideoContentKey(v);
   }
 
-  // --------------------------------------------------
-  // TIMERS: APAGAR TODO
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment TIMERS: APAGAR TODO
+  // KWComment --------------------------------------------------
   function stopTimers() {
     try { clearInterval(S.rehookTimer); } catch {}
     try { clearInterval(S.pollTimerTrack); } catch {}
@@ -120,13 +120,13 @@
     S.adaptersTimer = null;
   }
 
-  // --------------------------------------------------
-  // APAGADO TOTAL
-  // --------------------------------------------------
-  // Se usa SOLO cuando:
-  // - apagamos la extensión
-  // - reiniciamos completamente el sistema
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment APAGADO TOTAL
+  // KWComment --------------------------------------------------
+  // KWComment Se usa SOLO cuando:
+  // KWComment - apagamos la extensión
+  // KWComment - reiniciamos completamente el sistema
+  // KWComment --------------------------------------------------
   function stopAll() {
     stopTimers();
 
@@ -147,9 +147,9 @@
     try { KWSR.voice?.detenerLectura?.(); } catch {}
   }
 
-  // --------------------------------------------------
-  // ASEGURAR TIMERS SEGÚN FUENTE ACTIVA
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment ASEGURAR TIMERS SEGÚN FUENTE ACTIVA
+  // KWComment --------------------------------------------------
   function ensureSourceTimers() {
     const wantTrack =
       S.extensionActiva && S.effectiveFuente === "track";
@@ -193,9 +193,9 @@
     }
   }
 
-  // --------------------------------------------------
-  // START TIMERS BASE
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment START TIMERS BASE
+  // KWComment --------------------------------------------------
   function startTimers() {
     stopTimers();
 
@@ -220,9 +220,9 @@
     ensureSourceTimers();
   }
 
-  // --------------------------------------------------
-  // REINICIO FUERTE (pedido del usuario)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment REINICIO FUERTE (pedido del usuario)
+  // KWComment --------------------------------------------------
   function restartPipeline() {
     try { KWSR.voice?.detenerLectura?.(); } catch {}
 
@@ -249,9 +249,9 @@
     KWSR.overlay?.updateOverlayStatus?.();
   }
 
-  // --------------------------------------------------
-  // UI LAZY (solo cuando está ON)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment UI LAZY (solo cuando está ON)
+  // KWComment --------------------------------------------------
   function setUIVisible(visible) {
     if (!visible) {
       KWSR.overlay?.setPanelOpen?.(false);
@@ -266,9 +266,9 @@
     KWSR.overlay?.updateOverlayStatus?.();
   }
 
-  // --------------------------------------------------
-  // FIRMA DEL ESTADO ACTUAL
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment FIRMA DEL ESTADO ACTUAL
+  // KWComment --------------------------------------------------
   function computeSignature(video, track) {
     const vSig =
       video ? (video.currentSrc || video.src || "video") : "noVideo";
@@ -282,9 +282,9 @@
     return `${vSig}|${tSig}|${cues}`;
   }
 
-  // --------------------------------------------------
-  // DECIDIR FUENTE EFECTIVA
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment DECIDIR FUENTE EFECTIVA
+  // KWComment --------------------------------------------------
   function pickEffectiveSource(video) {
     const hasTracks =
       KWSR.track?.videoHasUsableTracks?.(video) || false;
@@ -297,9 +297,9 @@
     return requested;
   }
 
-  // --------------------------------------------------
-  // REHOOK TICK (corazón del pipeline)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment REHOOK TICK (corazón del pipeline)
+  // KWComment --------------------------------------------------
   function rehookTick() {
     const v = KWSR.video?.getMainVideo?.() || null;
 
@@ -381,9 +381,9 @@
     }
   }
 
-  // --------------------------------------------------
-  // TOGGLE ON / OFF
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment TOGGLE ON / OFF
+  // KWComment --------------------------------------------------
   function toggleExtension() {
     S.extensionActiva = !S.extensionActiva;
 
@@ -415,9 +415,9 @@
     }
   }
 
-  // --------------------------------------------------
-  // INIT (se ejecuta una sola vez)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment INIT (se ejecuta una sola vez)
+  // KWComment --------------------------------------------------
   function init() {
     const after = () => {
       markCurrentVideo(KWSR.video?.getMainVideo?.() || null);
@@ -438,9 +438,9 @@
     }
   }
 
-  // --------------------------------------------------
-  // EXPORT
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment EXPORT
+  // KWComment --------------------------------------------------
   KWSR.pipeline = {
     init,
     toggleExtension,
