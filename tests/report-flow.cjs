@@ -1,4 +1,4 @@
-// Mensajería y popup simulados. Ninguna prueba abre GitHub ni publica un issue.
+// KWComment Mensajería y popup simulados. Ninguna prueba abre GitHub ni publica un issue.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

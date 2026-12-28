@@ -1,5 +1,5 @@
-// DOM controlado para probar el recorrido de bancos y los filtros del lector.
-// No sustituye las pruebas de renderizado en un navegador real.
+// KWComment DOM controlado para probar el recorrido de bancos y los filtros del lector.
+// KWComment No sustituye las pruebas de renderizado en un navegador real.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');

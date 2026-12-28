@@ -1,25 +1,25 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.ttsSettings.js
-// -----------------------------------------------------------------------------
-// Ajustes de sintetizador para 3.0.0-beta.
-//
-// Problema que corrige:
-// - kwsr.voice.js crea cada SpeechSynthesisUtterance con rate = 1.
-// - a esa velocidad el sintetizador queda retrasado respecto de subtítulos rápidos.
-//
-// Esta capa mantiene intacto voice.js y aplica, justo antes de speechSynthesis.speak():
-// - voz elegida por el usuario;
-// - velocidad y volumen elegidos por el usuario.
-//
-// El modo "lector" (aria-live) NO puede modificar la velocidad de NVDA/JAWS:
-// esa velocidad pertenece al lector de pantalla, no al navegador.
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.ttsSettings.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment Ajustes de sintetizador para 3.0.0-beta.
+// KWComment 
+// KWComment Problema que corrige:
+// KWComment - kwsr.voice.js crea cada SpeechSynthesisUtterance con rate = 1.
+// KWComment - a esa velocidad el sintetizador queda retrasado respecto de subtítulos rápidos.
+// KWComment 
+// KWComment Esta capa mantiene intacto voice.js y aplica, justo antes de speechSynthesis.speak():
+// KWComment - voz elegida por el usuario;
+// KWComment - velocidad y volumen elegidos por el usuario.
+// KWComment 
+// KWComment El modo "lector" (aria-live) NO puede modificar la velocidad de NVDA/JAWS:
+// KWComment esa velocidad pertenece al lector de pantalla, no al navegador.
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Aplica voz, velocidad y volumen a la síntesis del navegador.
-// TTS significa convertir texto en voz; utterance es una frase para pronunciar.
-// Buscá applySettingsToUtterance. La velocidad de NVDA se configura en NVDA.
-//
+// KWComment PARA UBICARTE
+// KWComment Aplica voz, velocidad y volumen a la síntesis del navegador.
+// KWComment TTS significa convertir texto en voz; utterance es una frase para pronunciar.
+// KWComment Buscá applySettingsToUtterance. La velocidad de NVDA se configura en NVDA.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;

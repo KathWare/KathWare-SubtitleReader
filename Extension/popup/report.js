@@ -1,4 +1,4 @@
-// Utilidades del borrador de GitHub. No publica ni envía un issue.
+// KWComment Utilidades del borrador de GitHub. No publica ni envía un issue.
 (() => {
   const ISSUE_URL = "https://github.com/KathWare/KathWare-SubtitleReader/issues/new";
   const URL_BUDGET = 7500;

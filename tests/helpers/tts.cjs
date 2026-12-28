@@ -1,4 +1,4 @@
-// Reloj y eventos de Web Speech simulados; no acreditan el audio real de una voz.
+// KWComment Reloj y eventos de Web Speech simulados; no acreditan el audio real de una voz.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');

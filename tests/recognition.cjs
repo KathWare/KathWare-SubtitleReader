@@ -1,3 +1,4 @@
+// KWComment MODULO: Valida el motor de reconocimiento y sus proveedores.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

@@ -1,4 +1,4 @@
-// Comprueba estructura, eventos y salida del lector. No acredita el habla de NVDA.
+// KWComment Comprueba estructura, eventos y salida del lector. No acredita el habla de NVDA.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/live-region.cjs');

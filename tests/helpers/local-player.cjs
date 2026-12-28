@@ -1,4 +1,4 @@
-// Ejecuta el snippet generado con DOM, archivos y síntesis controlados.
+// KWComment Ejecuta el snippet generado con DOM, archivos y síntesis controlados.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');

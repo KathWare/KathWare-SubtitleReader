@@ -1,44 +1,44 @@
-// ----------------------------------------------------
-// KathWare SubtitleReader - kwsr.track.js
-// ----------------------------------------------------
-//
-// QUÉ HACE ESTE MÓDULO
-// -------------------
-// Implementa la fuente TRACK.
-//
-// TRACK significa:
-// - Leer subtítulos desde las pistas del video (<video>.textTracks).
-// - Usar cues (fragmentos con tiempo de inicio, fin y texto).
-//
-// Este módulo NO decide cuándo usar TRACK.
-// Eso lo decide el pipeline.
-// Acá solo nos encargamos de:
-// - elegir una pista válida
-// - leer sus cues
-// - evitar lecturas duplicadas
-//
-// IDEA GENERAL (en criollo)
-// ------------------------
-// 1) El video puede tener varias pistas (idiomas, CC, etc).
-// 2) Elegimos la mejor pista disponible.
-// 3) Escuchamos cambios con oncuechange.
-// 4) Usamos polling como respaldo (por si el evento falla).
-// 5) Aplicamos dedupe fuerte para no leer dos veces lo mismo.
-//
-// PROBLEMA REAL QUE RESUELVE
-// --------------------------
-// - Muchas plataformas disparan eventos duplicados.
-// - O tienen pistas “fantasma” (existen pero no traen texto).
-// - O el evento falla y solo el polling ve el cambio.
-//
-// Este archivo existe para que eso NO se note.
-// ----------------------------------------------------
+// KWComment ----------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.track.js
+// KWComment ----------------------------------------------------
+// KWComment 
+// KWComment QUÉ HACE ESTE MÓDULO
+// KWComment -------------------
+// KWComment Implementa la fuente TRACK.
+// KWComment 
+// KWComment TRACK significa:
+// KWComment - Leer subtítulos desde las pistas del video (<video>.textTracks).
+// KWComment - Usar cues (fragmentos con tiempo de inicio, fin y texto).
+// KWComment 
+// KWComment Este módulo NO decide cuándo usar TRACK.
+// KWComment Eso lo decide el pipeline.
+// KWComment Acá solo nos encargamos de:
+// KWComment - elegir una pista válida
+// KWComment - leer sus cues
+// KWComment - evitar lecturas duplicadas
+// KWComment 
+// KWComment IDEA GENERAL (en criollo)
+// KWComment ------------------------
+// KWComment 1) El video puede tener varias pistas (idiomas, CC, etc).
+// KWComment 2) Elegimos la mejor pista disponible.
+// KWComment 3) Escuchamos cambios con oncuechange.
+// KWComment 4) Usamos polling como respaldo (por si el evento falla).
+// KWComment 5) Aplicamos dedupe fuerte para no leer dos veces lo mismo.
+// KWComment 
+// KWComment PROBLEMA REAL QUE RESUELVE
+// KWComment --------------------------
+// KWComment - Muchas plataformas disparan eventos duplicados.
+// KWComment - O tienen pistas “fantasma” (existen pero no traen texto).
+// KWComment - O el evento falla y solo el polling ve el cambio.
+// KWComment 
+// KWComment Este archivo existe para que eso NO se note.
+// KWComment ----------------------------------------------------
 
-// PARA UBICARTE
-// Obtiene el texto de las pistas de subtítulos que expone el video.
-// Un cue es un fragmento de subtítulo con texto, inicio y final.
-// Buscá readActiveCues para obtener lo que corresponde al momento actual.
-//
+// KWComment PARA UBICARTE
+// KWComment Obtiene el texto de las pistas de subtítulos que expone el video.
+// KWComment Un cue es un fragmento de subtítulo con texto, inicio y final.
+// KWComment Buscá readActiveCues para obtener lo que corresponde al momento actual.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -48,33 +48,33 @@
   const CFG = KWSR.CFG;
   const { normalize, clamp } = KWSR.utils;
 
-  // --------------------------------------------------
-  // normKey()
-  // --------------------------------------------------
-  // Normalización fuerte para comparación de texto.
-  //
-  // IMPORTANTE:
-  // - Esto NO es lo que se lee en voz.
-  // - Es solo para generar claves estables de dedupe.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment normKey()
+  // KWComment --------------------------------------------------
+  // KWComment Normalización fuerte para comparación de texto.
+  // KWComment 
+  // KWComment IMPORTANTE:
+  // KWComment - Esto NO es lo que se lee en voz.
+  // KWComment - Es solo para generar claves estables de dedupe.
+  // KWComment --------------------------------------------------
   function normKey(s) {
     return String(s ?? "")
-      .replace(/\u00A0/g, " ")               // NBSP -> espacio normal
-      .replace(/[\u200B-\u200D\uFEFF]/g, "") // caracteres invisibles
+      .replace(/\u00A0/g, " ")               // KWComment NBSP -> espacio normal
+      .replace(/[\u200B-\u200D\uFEFF]/g, "") // KWComment caracteres invisibles
       .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
   }
 
-  // --------------------------------------------------
-  // readActiveCues()
-  // --------------------------------------------------
-  // Lee el texto de los cues activos AHORA.
-  //
-  // Si hay más de un cue activo (dos líneas):
-  // - los unimos con " / "
-  // - evitamos usar coma (puede ser parte del diálogo)
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment readActiveCues()
+  // KWComment --------------------------------------------------
+  // KWComment Lee el texto de los cues activos AHORA.
+  // KWComment 
+  // KWComment Si hay más de un cue activo (dos líneas):
+  // KWComment - los unimos con " / "
+  // KWComment - evitamos usar coma (puede ser parte del diálogo)
+  // KWComment --------------------------------------------------
   function readActiveCues(track) {
     try {
       const active = track?.activeCues ? Array.from(track.activeCues) : [];
@@ -85,20 +85,20 @@
     }
   }
 
-  // --------------------------------------------------
-  // activeCuesKey()
-  // --------------------------------------------------
-  // Clave estable para dedupe de TRACK.
-  //
-  // Incluye:
-  // - startTime y endTime (redondeados)
-  // - texto normalizado fuerte
-  //
-  // Así evitamos re-lecturas por:
-  // - espacios
-  // - reordenamientos
-  // - eventos duplicados
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment activeCuesKey()
+  // KWComment --------------------------------------------------
+  // KWComment Clave estable para dedupe de TRACK.
+  // KWComment 
+  // KWComment Incluye:
+  // KWComment - startTime y endTime (redondeados)
+  // KWComment - texto normalizado fuerte
+  // KWComment 
+  // KWComment Así evitamos re-lecturas por:
+  // KWComment - espacios
+  // KWComment - reordenamientos
+  // KWComment - eventos duplicados
+  // KWComment --------------------------------------------------
   function activeCuesKey(track) {
     try {
       const active = track?.activeCues ? Array.from(track.activeCues) : [];
@@ -111,7 +111,7 @@
         return `${st}-${et}:${tx}`;
       });
 
-      // Orden estable por seguridad
+      // KWComment Orden estable por seguridad
       parts.sort();
       return parts.join("||");
     } catch {
@@ -119,12 +119,12 @@
     }
   }
 
-  // --------------------------------------------------
-  // hasCues()
-  // --------------------------------------------------
-  // Algunas pistas ya tienen cues cargados
-  // aunque todavía no haya activeCues.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment hasCues()
+  // KWComment --------------------------------------------------
+  // KWComment Algunas pistas ya tienen cues cargados
+  // KWComment aunque todavía no haya activeCues.
+  // KWComment --------------------------------------------------
   function hasCues(track) {
     try {
       return (track?.cues?.length || 0) > 0;
@@ -133,20 +133,20 @@
     }
   }
 
-  // --------------------------------------------------
-  // trackSeemsUsable()
-  // --------------------------------------------------
-  // Decide si una pista parece “real” y usable.
-  //
-  // Heurística:
-  // 1) Si hay texto activo ahora -> sí
-  // 2) Si hay cues cargados -> probablemente sí
-  // 3) Si no hay nada -> probablemente pista fantasma
-  //
-  // Además:
-  // - intentamos poner el track en "hidden"
-  //   porque algunos sitios con "disabled" no exponen cues.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment trackSeemsUsable()
+  // KWComment --------------------------------------------------
+  // KWComment Decide si una pista parece “real” y usable.
+  // KWComment 
+  // KWComment Heurística:
+  // KWComment 1) Si hay texto activo ahora -> sí
+  // KWComment 2) Si hay cues cargados -> probablemente sí
+  // KWComment 3) Si no hay nada -> probablemente pista fantasma
+  // KWComment 
+  // KWComment Además:
+  // KWComment - intentamos poner el track en "hidden"
+  // KWComment   porque algunos sitios con "disabled" no exponen cues.
+  // KWComment --------------------------------------------------
   function trackSeemsUsable(track) {
     if (!track) return false;
 
@@ -160,23 +160,23 @@
     return false;
   }
 
-  // --------------------------------------------------
-  // videoHasUsableTracks()
-  // --------------------------------------------------
-  // Usado por el pipeline en modo AUTO.
-  // Sirve para decidir si conviene TRACK o VISUAL.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment videoHasUsableTracks()
+  // KWComment --------------------------------------------------
+  // KWComment Usado por el pipeline en modo AUTO.
+  // KWComment Sirve para decidir si conviene TRACK o VISUAL.
+  // KWComment --------------------------------------------------
   function videoHasUsableTracks(video) {
     const list = Array.from(video?.textTracks || []);
     return list.some(trackSeemsUsable);
   }
 
-  // --------------------------------------------------
-  // scoreTrack()
-  // --------------------------------------------------
-  // Puntaje heurístico para elegir la mejor pista.
-  // Más puntaje = más probable que sea la correcta.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment scoreTrack()
+  // KWComment --------------------------------------------------
+  // KWComment Puntaje heurístico para elegir la mejor pista.
+  // KWComment Más puntaje = más probable que sea la correcta.
+  // KWComment --------------------------------------------------
   function scoreTrack(t) {
     let s = 0;
 
@@ -193,13 +193,13 @@
     return s;
   }
 
-  // --------------------------------------------------
-  // pickBestTrack()
-  // --------------------------------------------------
-  // Orden de prioridad:
-  // 1) trackIndexGlobal (si es válido y usable)
-  // 2) pista usable con mayor score
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment pickBestTrack()
+  // KWComment --------------------------------------------------
+  // KWComment Orden de prioridad:
+  // KWComment 1) trackIndexGlobal (si es válido y usable)
+  // KWComment 2) pista usable con mayor score
+  // KWComment --------------------------------------------------
   function pickBestTrack(video) {
     const list = Array.from(video?.textTracks || []);
     if (!list.length) return null;
@@ -215,19 +215,19 @@
     return usable[0] || null;
   }
 
-  // --------------------------------------------------
-  // shouldEmitTrackKey()
-  // --------------------------------------------------
-  // Dedupe principal de TRACK.
-  //
-  // Problema típico:
-  // - oncuechange dispara
-  // - poll también ve el mismo cue
-  //
-  // Solución:
-  // - bloqueamos repeticiones inmediatas
-  // - y bloqueamos repetir la misma key exacta
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment shouldEmitTrackKey()
+  // KWComment --------------------------------------------------
+  // KWComment Dedupe principal de TRACK.
+  // KWComment 
+  // KWComment Problema típico:
+  // KWComment - oncuechange dispara
+  // KWComment - poll también ve el mismo cue
+  // KWComment 
+  // KWComment Solución:
+  // KWComment - bloqueamos repeticiones inmediatas
+  // KWComment - y bloqueamos repetir la misma key exacta
+  // KWComment --------------------------------------------------
   function shouldEmitTrackKey(key) {
     if (!key) return false;
 
@@ -243,12 +243,12 @@
     return true;
   }
 
-  // --------------------------------------------------
-  // attachTrack()
-  // --------------------------------------------------
-  // Engancha oncuechange al track elegido.
-  // También intenta una lectura inicial si ya hay texto activo.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment attachTrack()
+  // KWComment --------------------------------------------------
+  // KWComment Engancha oncuechange al track elegido.
+  // KWComment También intenta una lectura inicial si ya hay texto activo.
+  // KWComment --------------------------------------------------
   function attachTrack(track) {
     if (!track) return;
 
@@ -269,7 +269,7 @@
       KWSR.voice?.leerTextoAccesible?.(txt);
     };
 
-    // Lectura inicial (si hay cue activo al enganchar)
+    // KWComment Lectura inicial (si hay cue activo al enganchar)
     const initKey = activeCuesKey(track);
     if (initKey && shouldEmitTrackKey(initKey)) {
       const initial = readActiveCues(track);
@@ -280,11 +280,11 @@
     }
   }
 
-  // --------------------------------------------------
-  // startTrack()
-  // --------------------------------------------------
-  // Activa TRACK como fuente efectiva.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment startTrack()
+  // KWComment --------------------------------------------------
+  // KWComment Activa TRACK como fuente efectiva.
+  // KWComment --------------------------------------------------
   function startTrack() {
     const v = S.currentVideo;
     if (!v?.textTracks?.length) {
@@ -318,12 +318,12 @@
     return true;
   }
 
-  // --------------------------------------------------
-  // pollTrackTick()
-  // --------------------------------------------------
-  // Fallback por timer.
-  // Sirve cuando oncuechange no es confiable.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment pollTrackTick()
+  // KWComment --------------------------------------------------
+  // KWComment Fallback por timer.
+  // KWComment Sirve cuando oncuechange no es confiable.
+  // KWComment --------------------------------------------------
   function pollTrackTick() {
     if (!KWSR.voice?.shouldReadNow?.()) return;
     if (S.effectiveFuente !== "track") return;
@@ -339,9 +339,9 @@
     KWSR.voice?.leerTextoAccesible?.(txt);
   }
 
-  // --------------------------------------------------
-  // EXPORT
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment EXPORT
+  // KWComment --------------------------------------------------
   KWSR.track = {
     readActiveCues,
     trackSeemsUsable,

@@ -1,5 +1,5 @@
-// La API key sólo vive en storage.session del contexto de la extensión.
-// Nunca se devuelve a content scripts, informes, logs ni páginas visitadas.
+// KWComment La API key sólo vive en storage.session del contexto de la extensión.
+// KWComment Nunca se devuelve a content scripts, informes, logs ni páginas visitadas.
 (() => {
   const api = globalThis.chrome || globalThis.browser;
   const read = (area, keys) => new Promise(resolve => api.storage[area].get(keys, resolve));

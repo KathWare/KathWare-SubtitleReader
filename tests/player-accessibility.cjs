@@ -1,9 +1,9 @@
-// Requiere playwright y Chrome instalado. Ejecutar: node --test tests/player-accessibility.cjs
-// PARA UBICARTE
-// Estas pruebas abren páginas de ejemplo en Chrome sin una ventana visible.
-// Simulan Tab, Enter y Espacio y comprueban etiquetas, foco y panel.
-// No abren una cuenta de ViX. La prueba real con NVDA se hace por separado.
-// Esta carpeta no se carga como parte de la extensión.
+// KWComment Requiere playwright y Chrome instalado. Ejecutar: node --test tests/player-accessibility.cjs
+// KWComment PARA UBICARTE
+// KWComment Estas pruebas abren páginas de ejemplo en Chrome sin una ventana visible.
+// KWComment Simulan Tab, Enter y Espacio y comprueban etiquetas, foco y panel.
+// KWComment No abren una cuenta de ViX. La prueba real con NVDA se hace por separado.
+// KWComment Esta carpeta no se carga como parte de la extensión.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -12,16 +12,16 @@ let browser;
 before(async () => { browser = await launch(); });
 after(async () => { await browser?.close(); });
 
-// Firefox incluye un paso de Tab nativo en <video> aunque no tenga controls.
-// Esta suite compara el orden de los controles del sitio después de ese paso.
+// KWComment Firefox incluye un paso de Tab nativo en <video> aunque no tenga controls.
+// KWComment Esta suite compara el orden de los controles del sitio después de ese paso.
 async function tabToControl(page, key = 'Tab') {
   await page.keyboard.press(key);
   if (await page.evaluate(() => document.activeElement?.tagName === 'VIDEO')) await page.keyboard.press(key);
 }
 
 async function fixture(t, controls = '', platform = 'vix') {
-  // fixture significa escenario de prueba: una página pequeña y controlada.
-  // Cada prueba recibe una página nueva para no heredar el estado de otra.
+  // KWComment fixture significa escenario de prueba: una página pequeña y controlada.
+  // KWComment Cada prueba recibe una página nueva para no heredar el estado de otra.
   const page = await browser.newPage();
   t.after(() => page.close());
   await page.setContent(`<style>
@@ -105,7 +105,7 @@ test('site names are preserved; owned names follow changing icons', async t => {
 
 test('fallback requires visible, enabled controls actually in the Tab order', async t => {
   const p = await fixture(t);
-  // Cambiar a otro sitio para probar el detector sin la reparación de ViX.
+  // KWComment Cambiar a otro sitio para probar el detector sin la reparación de ViX.
   await p.evaluate(() => {
     KWSR.platforms.getPlatform = () => 'generic';
     document.querySelector('#controls').innerHTML = '<div role="button" aria-label="Play"></div><button tabindex="-1" aria-label="Volume"></button><button aria-label="Fullscreen"></button>';

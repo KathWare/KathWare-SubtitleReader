@@ -1,4 +1,4 @@
-// Escenarios DOM en Chrome real. No abren Crunchyroll ni acreditan su servicio.
+// KWComment Escenarios DOM en Chrome real. No abren Crunchyroll ni acreditan su servicio.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');

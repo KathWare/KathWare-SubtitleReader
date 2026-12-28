@@ -1,4 +1,4 @@
-// DOM y reloj simulados para las pruebas de lectura incremental.
+// KWComment DOM y reloj simulados para las pruebas de lectura incremental.
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');

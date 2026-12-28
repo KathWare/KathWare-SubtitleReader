@@ -1,4 +1,4 @@
-// Iframe propio, aislado del sitio: ejecuta Tesseract y su worker empaquetados.
+// KWComment Iframe propio, aislado del sitio: ejecuta Tesseract y su worker empaquetados.
 (() => {
   let worker = null, language = '', busy = false, context = '';
   window.addEventListener('message', async event => {

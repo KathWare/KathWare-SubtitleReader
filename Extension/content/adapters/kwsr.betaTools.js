@@ -1,25 +1,25 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.betaTools.js
-// -----------------------------------------------------------------------------
-// Herramientas de prueba para 3.0.0-beta.
-//
-// Añade a la interfaz existente:
-// - nombres de controles accesibles y textuales;
-// - Debug ON/OFF;
-// - Reiniciar lectura;
-// - diagnóstico resumido en consola, incluida la región de anuncios.
-//
-// Atajos adicionales:
-// - Alt+Shift+D = activar/desactivar debug.
-// - Alt+Shift+R = reiniciar pipeline de lectura.
-// - Alt+Shift+M / N = marcar audio y subtítulo de Flow, respectivamente.
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.betaTools.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment Herramientas de prueba para 3.0.0-beta.
+// KWComment 
+// KWComment Añade a la interfaz existente:
+// KWComment - nombres de controles accesibles y textuales;
+// KWComment - Debug ON/OFF;
+// KWComment - Reiniciar lectura;
+// KWComment - diagnóstico resumido en consola, incluida la región de anuncios.
+// KWComment 
+// KWComment Atajos adicionales:
+// KWComment - Alt+Shift+D = activar/desactivar debug.
+// KWComment - Alt+Shift+R = reiniciar pipeline de lectura.
+// KWComment - Alt+Shift+M / N = marcar audio y subtítulo de Flow, respectivamente.
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Agrega diagnóstico, debug y reinicio al panel de la beta.
-// debug = mensajes para investigar; diagnóstico = foto del estado actual.
-// Buscá getDebugState para los datos y printDebugState para imprimirlos.
-//
+// KWComment PARA UBICARTE
+// KWComment Agrega diagnóstico, debug y reinicio al panel de la beta.
+// KWComment debug = mensajes para investigar; diagnóstico = foto del estado actual.
+// KWComment Buscá getDebugState para los datos y printDebugState para imprimirlos.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -229,7 +229,7 @@
     help.textContent = FLOW_TIMING_HELP;
     const status = document.createElement("p");
     status.id = "kwsr-flow-timing-status";
-    // No anunciar las marcas: se hacen mientras se escucha el diálogo o la voz.
+    // KWComment No anunciar las marcas: se hacen mientras se escucha el diálogo o la voz.
     section.append(help, status);
     tools.append(section);
     KWSR.flowTiming.setListener(data => {
@@ -249,7 +249,7 @@
     panel.setAttribute("role", "region");
     panel.setAttribute("aria-label", "Controles de KathWare SubtitleReader");
 
-    // Reemplazamos símbolos por nombres textuales. El aria-label se conserva.
+    // KWComment Reemplazamos símbolos por nombres textuales. El aria-label se conserva.
     const labels = {
       "Reproducir": "Reproducir",
       "Pausar": "Pausar",
@@ -301,7 +301,7 @@
         (platform() === "flow" ? " " + FLOW_TIMING_HELP : "");
     }
 
-    // Si el módulo original vuelve a escribir el status, lo corregimos a texto simple.
+    // KWComment Si el módulo original vuelve a escribir el status, lo corregimos a texto simple.
     if (S.overlayStatus && !S.overlayStatus.__kwsrBetaObserver) {
       const statusObserver = new MutationObserver(() => {
         const current = S.overlayStatus?.textContent || "";

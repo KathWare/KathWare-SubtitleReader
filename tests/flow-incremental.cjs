@@ -1,6 +1,6 @@
-// Reproduce cambios de texto y el paso del tiempo sin conectarse a Flow.
-// Capturamos lo enviado a la voz; escuchar NVDA requiere una prueba manual.
-// Ejecutar: node tests/flow-incremental.cjs
+// KWComment Reproduce cambios de texto y el paso del tiempo sin conectarse a Flow.
+// KWComment Capturamos lo enviado a la voz; escuchar NVDA requiere una prueba manual.
+// KWComment Ejecutar: node tests/flow-incremental.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/live-captions.cjs');
@@ -79,8 +79,8 @@ test('Flow debug records contain copyable JSON text', () => {
 test('rolling lines preserve pending text that leaves the screen', () => {
   const f = fixture(); f.text('HOY VAMOS A CASA'); f.advance(100);
   f.text('A CASA CON ANA'); f.advance(1200);
-  // Se puede entregar en una frase; desplazar la línea no fuerza una salida
-  // anticipada que podría cortar una palabra todavía en formación.
+  // KWComment Se puede entregar en una frase; desplazar la línea no fuerza una salida
+  // KWComment anticipada que podría cortar una palabra todavía en formación.
   assert.equal(f.texts().join(' '), 'HOY VAMOS A CASA CON ANA');
 });
 test('a single continuously growing word is not emitted in pieces', () => {
@@ -99,8 +99,8 @@ test('switching source or pausing before delivery cancels the pending output', (
   assert.deepEqual(f.texts(), []);
 });
 
-// Secuencia enviada desde Flow real el 31/10/2026. Los intervalos son
-// simulados: el registro recibido no incluye marcas de tiempo entre cambios.
+// KWComment Secuencia enviada desde Flow real el 31/10/2026. Los intervalos son
+// KWComment simulados: el registro recibido no incluye marcas de tiempo entre cambios.
 const flowAdvertisement = [
   '>> TAFIROL DÚO ALIVIO POTENTE Y',
   '>> TAFIROL DÚO ALIVIO POTENTE Y E',
@@ -214,8 +214,8 @@ test('a roll with a repeated beginning preserves both occurrences of the phrase'
   assert.equal(f.texts().join(' '), 'HOY VAMOS A CASA HOY VAMOS A TRABAJAR');
 });
 
-// Un vacío de un frame reproduce el salto de pendiente observado en el tercer
-// registro. El registro original no muestra el DOM durante ese intervalo.
+// KWComment Un vacío de un frame reproduce el salto de pendiente observado en el tercer
+// KWComment registro. El registro original no muestra el DOM durante ese intervalo.
 test('Flow trace keeps delivered words across a brief disappearance before 121', () => {
   const f = fixture();
   const line = 'ES LO MISMO. TENGO QUE IR.';
@@ -302,8 +302,8 @@ test('gap confirmation respects disable, source changes and paused reading', () 
   }
 });
 
-// Registro del 01/11/2026: el reproductor confirma un vacío de 250 ms y luego
-// reconstruye solo la cola de la misma línea. Sus palabras ya se habían leído.
+// KWComment Registro del 01/11/2026: el reproductor confirma un vacío de 250 ms y luego
+// KWComment reconstruye solo la cola de la misma línea. Sus palabras ya se habían leído.
 test('a confirmed gap followed by a shortened rolling line does not repeat its delivered tail', () => {
   const f = fixture();
   f.text('COCINAR. AH,'); f.advance(1200);

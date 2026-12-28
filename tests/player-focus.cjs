@@ -1,3 +1,4 @@
+// KWComment MODULO: Comprueba navegación y foco de los controles accesibles del reproductor.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {fixture}=require('./helpers/player-dom.cjs');

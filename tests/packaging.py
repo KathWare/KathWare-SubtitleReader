@@ -1,3 +1,4 @@
+# KWComment MODULO: Comprueba el empaquetado y la adaptación a cada navegador sin alterar los lectores.
 """Comprueba la adaptación y que la distribución no cambie los lectores."""
 import importlib.util
 import json

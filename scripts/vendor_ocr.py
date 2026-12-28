@@ -28,9 +28,9 @@ for source, name in files.items():
     shutil.copyfile(modules / source, output)
     original_hashes[name] = hashlib.sha256(output.read_bytes()).hexdigest()
     if name in {'tesseract.min.js', 'worker.min.js'}:
-        # globalThis existe en todos los navegadores admitidos. Eliminar sólo
-        # los fallbacks antiguos que el empaquetador upstream genera con Function.
-        # Mantener el parche aquí hace reproducible la distribución bajo CSP MV3.
+        # KWComment globalThis existe en todos los navegadores admitidos. Eliminar sólo
+        # KWComment los fallbacks antiguos que el empaquetador upstream genera con Function.
+        # KWComment Mantener el parche aquí hace reproducible la distribución bajo CSP MV3.
         text = output.read_text()
         import re
         text = re.sub(r'Function\("r","regeneratorRuntime = r"\)\(([a-z])\)', r'(globalThis.regeneratorRuntime=\1)', text)

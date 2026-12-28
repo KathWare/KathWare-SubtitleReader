@@ -1,27 +1,27 @@
-// Metadatos del sitio y ayudas de accesibilidad para sus controles.
-// Los lectores de subtítulos viven en kwsr.renderers.js y content/readers/.
-// platformSelectors/selectorCandidates son alias de compatibilidad del registro.
+// KWComment Metadatos del sitio y ayudas de accesibilidad para sus controles.
+// KWComment Los lectores de subtítulos viven en kwsr.renderers.js y content/readers/.
+// KWComment platformSelectors/selectorCandidates son alias de compatibilidad del registro.
 
 (() => {
   const KWSR = window.KWSR;
   if (!KWSR || KWSR.platforms) return;
 
-  // --------------------------------------------------
-  // Hostname normalizado
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment Hostname normalizado
+  // KWComment --------------------------------------------------
   function host() {
     return (location.hostname || "").toLowerCase();
   }
 
-  // --------------------------------------------------
-  // getPlatform()
-  // --------------------------------------------------
-  // Determina la plataforma a partir del hostname.
-  //
-  // Nota de diseño:
-  // - Acá solo listamos plataformas de streaming / video.
-  // - No mezclamos “apps”, “noticias”, etc.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment getPlatform()
+  // KWComment --------------------------------------------------
+  // KWComment Determina la plataforma a partir del hostname.
+  // KWComment 
+  // KWComment Nota de diseño:
+  // KWComment - Acá solo listamos plataformas de streaming / video.
+  // KWComment - No mezclamos “apps”, “noticias”, etc.
+  // KWComment --------------------------------------------------
   function getPlatform() {
     const h = host();
 
@@ -48,11 +48,11 @@
     return "generic";
   }
 
-  // --------------------------------------------------
-  // platformLabel()
-  // --------------------------------------------------
-  // Nombre “humano” para mostrar en UI, logs y toasts.
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment platformLabel()
+  // KWComment --------------------------------------------------
+  // KWComment Nombre “humano” para mostrar en UI, logs y toasts.
+  // KWComment --------------------------------------------------
   function platformLabel(p) {
     return ({
       netflix: "Netflix",
@@ -78,31 +78,31 @@
     })[p] || "Sitio";
   }
 
-  // --------------------------------------------------
-  // platformCapabilities()
-  // --------------------------------------------------
-  // “Interruptores” por plataforma.
-  //
-  // IMPORTANTE:
-  // - Esto NO ejecuta lógica.
-  // - Solo informa al pipeline qué ayudas conviene activar.
-  //
-  // Capabilities:
-  // - keepAlive: simular interacción para mostrar controles.
-  // - nonAccessibleFixes: agregar aria-label/roles/tabindex.
-      // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment platformCapabilities()
+  // KWComment --------------------------------------------------
+  // KWComment “Interruptores” por plataforma.
+  // KWComment 
+  // KWComment IMPORTANTE:
+  // KWComment - Esto NO ejecuta lógica.
+  // KWComment - Solo informa al pipeline qué ayudas conviene activar.
+  // KWComment 
+  // KWComment Capabilities:
+  // KWComment - keepAlive: simular interacción para mostrar controles.
+  // KWComment - nonAccessibleFixes: agregar aria-label/roles/tabindex.
+      // KWComment --------------------------------------------------
   function platformCapabilities(p) {
     const caps = {
       keepAlive: false,
       nonAccessibleFixes: false
     };
 
-    // Controles que se esconden al mirar video
+    // KWComment Controles que se esconden al mirar video
     if (["netflix", "max", "disney", "prime", "paramount", "hulu", "peacock"].includes(p)) {
       caps.keepAlive = true;
     }
 
-    // Plataformas con UI poco accesible
+    // KWComment Plataformas con UI poco accesible
     if (p === "flow" || p === "twitch") {
       caps.keepAlive = true;
       caps.nonAccessibleFixes = true;
@@ -111,17 +111,17 @@
     return caps;
   }
 
-  // --------------------------------------------------
-  // platformSelectors()
-  // --------------------------------------------------
-  // Lista de selectores CSS para lectura VISUAL.
-  //
-  // Regla de oro:
-  // - Preferir nodos “hoja” (texto real).
-  // - Evitar contenedores gigantes o "*".
-  // - Menos ruido = menos duplicados.
-  // --------------------------------------------------
-  // Compatibilidad para herramientas antiguas: la lista ya no depende del sitio.
+  // KWComment --------------------------------------------------
+  // KWComment platformSelectors()
+  // KWComment --------------------------------------------------
+  // KWComment Lista de selectores CSS para lectura VISUAL.
+  // KWComment 
+  // KWComment Regla de oro:
+  // KWComment - Preferir nodos “hoja” (texto real).
+  // KWComment - Evitar contenedores gigantes o "*".
+  // KWComment - Menos ruido = menos duplicados.
+  // KWComment --------------------------------------------------
+  // KWComment Compatibilidad para herramientas antiguas: la lista ya no depende del sitio.
   function platformSelectors() {
     return KWSR.renderers?.candidates?.().map(candidate => candidate.selector) || [];
   }
@@ -129,9 +129,9 @@
     return KWSR.renderers?.candidates?.() || [];
   }
 
-  // --------------------------------------------------
-  // EXPORT
-  // --------------------------------------------------
+  // KWComment --------------------------------------------------
+  // KWComment EXPORT
+  // KWComment --------------------------------------------------
   KWSR.platforms = {
     getPlatform,
     platformLabel,

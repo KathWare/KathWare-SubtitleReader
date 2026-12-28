@@ -1,4 +1,4 @@
-// Recuperación del sintetizador: probar eventos y tiempos, no simular habla real.
+// KWComment Recuperación del sintetizador: probar eventos y tiempos, no simular habla real.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/tts.cjs');
@@ -51,7 +51,7 @@ test('a silent startup is retried once and then stops without switching to the r
 
 test('a transient startup error retries with the selected voice and rate', () => {
   const f = fixture({ settings: true });
-  // Elegir una voz distinta de la que cargarVozES elegiría automáticamente.
+  // KWComment Elegir una voz distinta de la que cargarVozES elegiría automáticamente.
   f.KWSR.ttsSettings.setVoice('default', { announce: false });
   f.KWSR.ttsSettings.setRate(1.25, { announce: false });
   const first = f.say('La misma voz después de recuperar.');

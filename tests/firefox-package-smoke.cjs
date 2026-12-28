@@ -1,4 +1,4 @@
-// Instala el paquete real como complemento temporal. No firma ni publica nada.
+// KWComment Instala el paquete real como complemento temporal. No firma ni publica nada.
 const http = require('node:http');
 const path = require('node:path');
 const { spawn } = require('node:child_process');

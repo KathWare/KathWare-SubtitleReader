@@ -1,4 +1,4 @@
-// Captura una región del reproductor. Sólo funciona al elegir OCR o IA.
+// KWComment Captura una región del reproductor. Sólo funciona al elegir OCR o IA.
 (() => {
   const app = window.KWSR, engine = window.KathWareRecognition;
   if (!app || !engine || app.recognition) return;

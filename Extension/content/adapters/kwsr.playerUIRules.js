@@ -1,22 +1,22 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.playerUIRules.js
-// -----------------------------------------------------------------------------
-// Reglas de interfaz del reproductor alternativo para 3.0.0-beta.
-//
-// Principios:
-// - SubtitleReader no reemplaza un reproductor que ya es accesible.
-// - Los controles alternativos de KathWare aparecen solo como fallback.
-// - El botón para alternar pistas de subtítulos queda eliminado de la beta.
-// - El atajo "C" del reproductor alternativo también queda eliminado.
-//
-// Esta capa no toca el motor de lectura de subtítulos.
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.playerUIRules.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment Reglas de interfaz del reproductor alternativo para 3.0.0-beta.
+// KWComment 
+// KWComment Principios:
+// KWComment - SubtitleReader no reemplaza un reproductor que ya es accesible.
+// KWComment - Los controles alternativos de KathWare aparecen solo como fallback.
+// KWComment - El botón para alternar pistas de subtítulos queda eliminado de la beta.
+// KWComment - El atajo "C" del reproductor alternativo también queda eliminado.
+// KWComment 
+// KWComment Esta capa no toca el motor de lectura de subtítulos.
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Decide si necesitamos mostrar nuestros controles alternativos.
-// fallback = respaldo: aparece cuando los controles del sitio no alcanzan.
-// La decisión afecta la barra de reproducción; el panel de ajustes es aparte.
-//
+// KWComment PARA UBICARTE
+// KWComment Decide si necesitamos mostrar nuestros controles alternativos.
+// KWComment fallback = respaldo: aparece cuando los controles del sitio no alcanzan.
+// KWComment La decisión afecta la barra de reproducción; el panel de ajustes es aparte.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -87,7 +87,7 @@
   function isKeyboardInteractive(el) {
     try {
       if (el.matches(":disabled") || el.closest('[aria-disabled="true"]')) return false;
-      // role no hace enfocable a un div; tabindex=-1 también excluye botones.
+      // KWComment role no hace enfocable a un div; tabindex=-1 también excluye botones.
       if (el.tabIndex < 0) return false;
       return el.matches("button,input,select,textarea,a[href],[role='button'],[role='slider'],[role='switch'],[role='checkbox'],[role='radio']");
     } catch {
@@ -131,7 +131,7 @@
       if (!nearVideo(el, video, root)) return false;
       const name = accessibleName(el);
       const usable = isKeyboardInteractive(el) && !!name && name !== "Control del reproductor";
-      // Recordamos cómo se dibujaba su barra antes de que el sitio la esconda.
+      // KWComment Recordamos cómo se dibujaba su barra antes de que el sitio la esconda.
       if (usable) KWSR.keepAlive?.controlBar?.(el, root);
       return usable;
     });
@@ -142,14 +142,14 @@
     if (!bar) return false;
     let autoHidden = false;
     for (let node = el; node; node = node.parentElement) {
-      // Un menú cerrado o un botón deshabilitado no es una barra dormida.
+      // KWComment Un menú cerrado o un botón deshabilitado no es una barra dormida.
       if (node.hidden || node.inert || node.getAttribute("aria-hidden") === "true") return false;
       const cs = getComputedStyle(node);
       const hidden = cs.display === "none" || cs.visibility === "hidden" ||
         cs.visibility === "collapse" || Number(cs.opacity || 1) < 0.05;
       if (!hidden) continue;
-      // visibility se hereda: un botón puede verse oculto solo porque su barra
-      // está dormida. display y opacity propios siguen siendo motivos para excluirlo.
+      // KWComment visibility se hereda: un botón puede verse oculto solo porque su barra
+      // KWComment está dormida. display y opacity propios siguen siendo motivos para excluirlo.
       if (bar !== node && bar.contains(node) && cs.display !== "none" &&
           Number(cs.opacity || 1) >= 0.05 && !["hidden", "collapse"].includes(node.style.visibility)) continue;
       if (node === root || !root.contains(node) || !node.contains(bar)) return false;
@@ -158,8 +158,8 @@
     return autoHidden;
   }
 
-  // Estima si el sitio ofrece controles utilizables según nombre, visibilidad y foco.
-  // Es una comprobación automática: no sustituye probar los botones con un lector.
+  // KWComment Estima si el sitio ofrece controles utilizables según nombre, visibilidad y foco.
+  // KWComment Es una comprobación automática: no sustituye probar los botones con un lector.
   function nativePlayerAccessibility() {
     const video = S.currentVideo || KWSR.video?.getMainVideo?.();
     if (!video) {
@@ -167,7 +167,7 @@
       return { accessible: false, reason: "no-video", namedControls: 0 };
     }
 
-    // El reproductor nativo del navegador ya tiene semántica y teclado propios.
+    // KWComment El reproductor nativo del navegador ya tiene semántica y teclado propios.
     try {
       if (video.controls && isVisible(video)) {
         return { accessible: true, reason: "native-video-controls", namedControls: 1 };
@@ -182,8 +182,8 @@
     let controls = getNativeControls(video);
     let fromSleepingBar = false;
     if (nativeEvidence) {
-      // Ya vimos y comprobamos estos botones. Que se apaguen por inactividad no
-      // significa que haya que agregar otro reproductor encima del de la página.
+      // KWComment Ya vimos y comprobamos estos botones. Que se apaguen por inactividad no
+      // KWComment significa que haya que agregar otro reproductor encima del de la página.
       const known = nativeEvidence.controls.filter(el => el.isConnected && root?.contains(el) &&
         isKeyboardInteractive(el) && accessibleName(el) && accessibleName(el) !== "Control del reproductor" &&
         (isVisible(el) || temporarilyHidden(el, root)));
@@ -196,8 +196,8 @@
     const hasPlayback = /play|pause|reproduc|pausa/.test(joined);
     const hasSecondary = /volume|mute|sound|volumen|silenc|full|pantalla|seek|forward|back|retroced|avanz|subt|caption|audio|config|setting/.test(joined);
 
-    // Tres controles con nombre y teclado, incluyendo reproducción y al menos
-    // otra función del player, es una señal conservadora de player usable.
+    // KWComment Tres controles con nombre y teclado, incluyendo reproducción y al menos
+    // KWComment otra función del player, es una señal conservadora de player usable.
     const accessible = controls.length >= 3 && hasPlayback && hasSecondary;
     if (accessible) nativeEvidence = { video, root, source, controls };
     else nativeEvidence = null;
@@ -238,8 +238,8 @@
     return removed;
   }
 
-  // Muestra u oculta solamente nuestra barra de reproducción.
-  // Si se está usando nuestra barra, se retira recién cuando el foco sale de ella.
+  // KWComment Muestra u oculta solamente nuestra barra de reproducción.
+  // KWComment Si se está usando nuestra barra, se retira recién cuando el foco sale de ella.
   function syncFallbackPlayer() {
     removeSubtitleToggle();
 
@@ -300,7 +300,7 @@
     }
   }
 
-  // El overlay se crea lazy. Reaplicamos las reglas cada vez que se crea o abre.
+  // KWComment El overlay se crea lazy. Reaplicamos las reglas cada vez que se crea o abre.
   const originalEnsureOverlay = KWSR.overlay.ensureOverlay?.bind(KWSR.overlay);
   const originalSetPanelOpen = KWSR.overlay.setPanelOpen?.bind(KWSR.overlay);
   const originalUpdateStatus = KWSR.overlay.updateOverlayStatus?.bind(KWSR.overlay);
@@ -332,8 +332,8 @@
 
   if (originalHandlePlayerHotkeys) {
     KWSR.overlay.handlePlayerHotkeys = (event) => {
-      // Dejar Enter/Espacio/flechas a los controles enfocados, incluso cuando
-      // el resto del reproductor todavía necesita el fallback.
+      // KWComment Dejar Enter/Espacio/flechas a los controles enfocados, incluso cuando
+      // KWComment el resto del reproductor todavía necesita el fallback.
       if (event?.defaultPrevented || event?.target?.closest?.("button,a[href],input,select,textarea,[role='button'],[role='slider'],[role='menuitem'],[contenteditable='true']")) return false;
       const key = String(event?.key || "").toLowerCase();
       if (/^arrow(left|right|up|down)$/.test(key)) {
@@ -342,12 +342,12 @@
         if (root?.contains(event.target)) return false;
       }
 
-      // Ya no existe control de alternar pistas en nuestro reproductor.
+      // KWComment Ya no existe control de alternar pistas en nuestro reproductor.
       if (key === "c" && !event?.ctrlKey && !event?.altKey && !event?.metaKey) {
         return false;
       }
 
-      // Si el sitio ya tiene reproductor accesible, tampoco secuestramos sus teclas.
+      // KWComment Si el sitio ya tiene reproductor accesible, tampoco secuestramos sus teclas.
       if (nativePlayerAccessibility().accessible) return false;
 
       return originalHandlePlayerHotkeys(event);

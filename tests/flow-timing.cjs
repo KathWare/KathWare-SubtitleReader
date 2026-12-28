@@ -1,5 +1,5 @@
-// Medición con dos marcas manuales, DOM independiente y reloj simulado.
-// La prueba no observa ni puede medir cuándo NVDA pronuncia una live region.
+// KWComment Medición con dos marcas manuales, DOM independiente y reloj simulado.
+// KWComment La prueba no observa ni puede medir cuándo NVDA pronuncia una live region.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

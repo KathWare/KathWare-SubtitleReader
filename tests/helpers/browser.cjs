@@ -1,3 +1,4 @@
+// KWComment MODULO: Ayudante para iniciar Chromium o Firefox durante las pruebas.
 const { chromium, firefox } = require('playwright');
 exports.launch = () => process.env.KWSR_TEST_BROWSER === 'firefox'
   ? firefox.launch({ headless: true, firefoxUserPrefs: { 'accessibility.tabfocus': 7 } })

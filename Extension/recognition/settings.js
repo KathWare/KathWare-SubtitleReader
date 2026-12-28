@@ -1,3 +1,4 @@
+// KWComment MODULO: Conecta los controles de OCR e IA con las preferencias y el motor de reconocimiento.
 (() => {
   const api = globalThis.chrome || globalThis.browser, engine = KathWareRecognition;
   const el = id => document.getElementById(id);

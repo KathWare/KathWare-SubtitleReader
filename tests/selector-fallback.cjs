@@ -1,3 +1,4 @@
+// KWComment MODULO: Prueba la recuperación cuando no está disponible el selector principal.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/selector-dom.cjs');

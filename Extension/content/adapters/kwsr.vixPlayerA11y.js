@@ -1,27 +1,27 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.vixPlayerA11y.js
-// -----------------------------------------------------------------------------
-// Compatibilidad 3.0.0-beta para el reproductor de ViX.
-//
-// Problema:
-// - ViX puede renderizar controles sin nombre o sin semántica suficiente.
-// - La capa general nonAccessible no estaba habilitada para ViX.
-// - Algunos controles modernos pueden ser div/componentes con SVG y no entrar en
-//   los selectores conservadores del adaptador general.
-//
-// Esta capa:
-// - habilita keepAlive + nonAccessibleFixes para ViX;
-// - es el único adaptador que etiqueta ViX (evita competir con el general);
-// - agrega un barrido específico dentro de #video-player para controles que el
-//   detector general no ve;
-// - nunca toca subtítulos ni la UI de KathWare.
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.vixPlayerA11y.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment Compatibilidad 3.0.0-beta para el reproductor de ViX.
+// KWComment 
+// KWComment Problema:
+// KWComment - ViX puede renderizar controles sin nombre o sin semántica suficiente.
+// KWComment - La capa general nonAccessible no estaba habilitada para ViX.
+// KWComment - Algunos controles modernos pueden ser div/componentes con SVG y no entrar en
+// KWComment   los selectores conservadores del adaptador general.
+// KWComment 
+// KWComment Esta capa:
+// KWComment - habilita keepAlive + nonAccessibleFixes para ViX;
+// KWComment - es el único adaptador que etiqueta ViX (evita competir con el general);
+// KWComment - agrega un barrido específico dentro de #video-player para controles que el
+// KWComment   detector general no ve;
+// KWComment - nunca toca subtítulos ni la UI de KathWare.
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Repara nombres y navegación por teclado de los botones de ViX.
-// A11y abrevia accesibilidad. Un botón necesita nombre, foco y activación.
-// scan busca botones; applyLabel los prepara. Los subtítulos se leen en visual.js.
-//
+// KWComment PARA UBICARTE
+// KWComment Repara nombres y navegación por teclado de los botones de ViX.
+// KWComment A11y abrevia accesibilidad. Un botón necesita nombre, foco y activación.
+// KWComment scan busca botones; applyLabel los prepara. Los subtítulos se leen en visual.js.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -98,7 +98,7 @@
       const tag = (el.tagName || "").toUpperCase();
       if (tag === "BUTTON" || (tag === "A" && el.hasAttribute("href"))) return true;
       if ((el.getAttribute("role") || "").toLowerCase() === "button") return true;
-      // No convertir sliders, menús, subtítulos ni wrappers con testid en botones.
+      // KWComment No convertir sliders, menús, subtítulos ni wrappers con testid en botones.
       if (el.hasAttribute("role") || ["INPUT", "SELECT", "TEXTAREA", "P", "SVG", "VIDEO"].includes(tag)) return false;
       if (el.closest("button,a[href],[role='button'],[role='slider']")) return false;
       if (el.querySelector("button,a[href],input,select,[role='button'],[role='slider'],[data-action],[data-control]")) return false;
@@ -173,7 +173,7 @@
 
     if (/pause|pausa/.test(blob)) return "Pausar";
     if (/replay|restart|reiniciar/.test(blob)) return "Reiniciar reproducción";
-    // "player" aparece en clases de todos los controles; no significa play.
+    // KWComment "player" aparece en clases de todos los controles; no significa play.
     if (/(?:^|[^a-z])play(?:$|[^a-z])|reproduc/.test(blob)) return "Reproducir";
     if (/rewind|backward|back-?10|seek-?back|retroced/.test(blob)) return "Retroceder";
     if (/forward|skip-?forward|forward-?10|seek-?forward|adelant/.test(blob)) return "Avanzar";
@@ -195,8 +195,8 @@
     return "Control del reproductor";
   }
 
-  // Conserva los nombres del sitio y actualiza los que puso este adaptador.
-  // También permite Tab y agrega Enter/Espacio a botones que no son HTML nativo.
+  // KWComment Conserva los nombres del sitio y actualiza los que puso este adaptador.
+  // KWComment También permite Tab y agrega Enter/Espacio a botones que no son HTML nativo.
   function applyLabel(el, label) {
     try {
       if (!el || !label) return false;
@@ -288,7 +288,7 @@
     }
 
     const result = { found: candidates.length, labeled, unresolved };
-    // labeled es un delta por pasada, no un cambio de estado del reproductor.
+    // KWComment labeled es un delta por pasada, no un cambio de estado del reproductor.
     const summary = JSON.stringify(debugControls);
 
     if (KWSR.CFG?.debug && summary !== lastSummary) {
@@ -299,8 +299,8 @@
     return result;
   }
 
-  // Agrupa varios avisos del DOM en una revisión antes del próximo dibujo.
-  // Evita recorrer los mismos controles una vez por cada pequeño cambio.
+  // KWComment Agrupa varios avisos del DOM en una revisión antes del próximo dibujo.
+  // KWComment Evita recorrer los mismos controles una vez por cada pequeño cambio.
   function scheduleScan() {
     if (scheduled) return;
     scheduled = true;
@@ -348,8 +348,8 @@
     signalBlob
   };
 
-  // Revelar controles antes de que el navegador resuelva el siguiente Tab.
-  // No forzar visibility/aria-hidden de menús cerrados ni mover el foco.
+  // KWComment Revelar controles antes de que el navegador resuelva el siguiente Tab.
+  // KWComment No forzar visibility/aria-hidden de menús cerrados ni mover el foco.
   document.addEventListener("keydown", event => {
     if (event.key !== "Tab" || !S.extensionActiva || !isVix()) return;
     KWSR.keepAlive?.tick?.(true);

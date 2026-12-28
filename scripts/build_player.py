@@ -8,7 +8,7 @@ import json
 
 ROOT = Path(__file__).resolve().parents[1]
 voice = (ROOT / 'Extension/content/core/kwsr.voice.js').read_text()
-# El reproductor de archivos no usa la sonda experimental de Flow de la beta.
+# KWComment El reproductor de archivos no usa la sonda experimental de Flow de la beta.
 voice = re.sub(r'  // Diagnóstico optativo: registrar la entrega no debe afectar la lectura\.\n  function traceFlowOutput\(stage, text\) \{\n    try \{ KWSR\.flowTiming\?\.noteOutput\?\.\(stage, text\); \} catch \{\}\n  \}\n\n', '', voice)
 voice = re.sub(r'^.*traceFlowOutput\([^\n]*\n', '', voice, flags=re.M)
 opening = '(() => {\n  const KWSR = window.KWSR;\n'
@@ -32,7 +32,7 @@ if args.standalone:
               'worker': (vendor / 'worker.min.js').read_text(),
               'languages': {lang: base64.b64encode((vendor / f'lang/{lang}.traineddata.gz').read_bytes()).decode() for lang in ['spa', 'eng']}}
     code = (vendor / 'tesseract.min.js').read_text() + '\nwindow.KathWareOCRAssets = ' + json.dumps(assets) + ';'
-    # Evitar que el contenido de un worker cierre el script HTML contenedor.
+    # KWComment Evitar que el contenido de un worker cierre el script HTML contenedor.
     output = output.replace('/* KATHWARE_OFFLINE_OCR */', code.replace('</', '<\\/'))
 else:
     output = output.replace('/* KATHWARE_OFFLINE_OCR */', '')

@@ -1,17 +1,17 @@
-// ====================================================
-// KathWare SubtitleReader - Console 3.0 Beta
-// Version: 3.0.0-console-beta.1
-//
-// Consola principal de desarrollo.
-//
-// Principios:
-// - lectura por tipo de renderizador, no por plataforma
-// - textTracks cuando sean utilizables
-// - renderizadores visuales conocidos
-// - subtítulos visuales agrupados por estructura
-// - accesibilidad de controles sin reemplazar el player
-// - sin timers de reetiquetado de controles
-// ====================================================
+// KWComment ====================================================
+// KWComment KathWare SubtitleReader - Console 3.0 Beta
+// KWComment Version: 3.0.0-console-beta.1
+// KWComment 
+// KWComment Consola principal de desarrollo.
+// KWComment 
+// KWComment Principios:
+// KWComment - lectura por tipo de renderizador, no por plataforma
+// KWComment - textTracks cuando sean utilizables
+// KWComment - renderizadores visuales conocidos
+// KWComment - subtítulos visuales agrupados por estructura
+// KWComment - accesibilidad de controles sin reemplazar el player
+// KWComment - sin timers de reetiquetado de controles
+// KWComment ====================================================
 
 (() => {
   "use strict";
@@ -24,16 +24,16 @@
     } catch (_) {}
   }
 
-  // ==================================================
-  // Estado
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Estado
+  // KWComment ==================================================
 
   const KWSR = {
     version: "3.0.0-console-beta.1",
 
     enabled: true,
 
-    // lector | voz | off
+    // KWComment lector | voz | off
     readerMode: "lector",
 
     debug: false,
@@ -82,9 +82,9 @@
     spokenContextLimit: 900
   };
 
-  // ==================================================
-  // Utilidades
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Utilidades
+  // KWComment ==================================================
 
   const log = (...args) => {
     if (KWSR.debug) {
@@ -248,9 +248,9 @@
     );
   }
 
-  // ==================================================
-  // Shadow DOM
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Shadow DOM
+  // KWComment ==================================================
 
   function queryAllDeep(
     root,
@@ -278,9 +278,9 @@
     return out;
   }
 
-  // ==================================================
-  // Video
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Video
+  // KWComment ==================================================
 
   function findVideos(
     root = document,
@@ -328,9 +328,9 @@
     );
   }
 
-  // ==================================================
-  // Regiones accesibles
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Regiones accesibles
+  // KWComment ==================================================
 
   function createLiveRegions() {
     const live =
@@ -440,9 +440,9 @@
     updatePanel();
   }
 
-  // ==================================================
-  // Salida
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Salida
+  // KWComment ==================================================
 
   function rememberSpoken(text) {
     text = normalize(text);
@@ -545,9 +545,9 @@
     );
   }
 
-  // ==================================================
-  // textTracks
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment textTracks
+  // KWComment ==================================================
 
   function detachTrack() {
     if (
@@ -691,11 +691,11 @@
     return true;
   }
 
-  // ==================================================
-  // Renderizador visual estructural
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Renderizador visual estructural
+  // KWComment ==================================================
 
-  /*
+  /* KWComment
    * Este es el detector validado en ViX.
    *
    * IMPORTANTE:
@@ -755,7 +755,7 @@
           continue;
         }
 
-        /*
+        /* KWComment
          * Solamente hijos DIRECTOS.
          *
          * Así evitamos tomar:
@@ -795,7 +795,7 @@
           const style =
             getComputedStyle(child);
 
-          /*
+          /* KWComment
            * Firma estructural observada.
            *
            * No usamos:
@@ -837,7 +837,7 @@
           continue;
         }
 
-        /*
+        /* KWComment
          * AQUÍ está la corrección importante:
          *
          * Si el grupo tiene 2 P,
@@ -887,7 +887,7 @@
     }
 
     candidates.sort((a, b) => {
-  /*
+  /* KWComment
    * Primero preferimos el texto más completo.
    *
    * Si ambos tienen una longitud parecida,
@@ -920,9 +920,9 @@
     );
   }
 
-  // ==================================================
-  // Renderizadores visuales conocidos
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Renderizadores visuales conocidos
+  // KWComment ==================================================
 
   const VISUAL_RENDERERS = [
     {
@@ -1210,7 +1210,7 @@
   }
 
   function pickVisual() {
-    /*
+    /* KWComment
      * Primero intentamos renderizadores
      * identificados explícitamente.
      */
@@ -1222,7 +1222,7 @@
       return known;
     }
 
-    /*
+    /* KWComment
      * Si no encontramos uno conocido,
      * probamos estructura visual agrupada.
      *
@@ -1239,9 +1239,9 @@
     return null;
   }
 
-  // ==================================================
-  // Incremental
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Incremental
+  // KWComment ==================================================
 
   function hasHardBoundary(text) {
     return /[.!?…:]\s*$/.test(
@@ -1554,9 +1554,9 @@
       }, flushMs);
   }
 
-  // ==================================================
-  // Settled
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Settled
+  // KWComment ==================================================
 
   function handleSettledVisual(
     current,
@@ -1594,7 +1594,7 @@
         KWSR.lastVisualRaw =
           text;
 
-        /*
+        /* KWComment
  * Los renderizadores settled entregan el cue completo.
  * No recortamos palabras contra el contexto hablado.
  *
@@ -1670,9 +1670,9 @@ emit(
     return true;
   }
 
-  // ==================================================
-  // Lectura visual
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Lectura visual
+  // KWComment ==================================================
 
   function readVisual() {
     if (!KWSR.enabled) {
@@ -1715,9 +1715,9 @@ emit(
     return true;
   }
 
-  // ==================================================
-  // Motor
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Motor
+  // KWComment ==================================================
 
   function tick() {
     if (!KWSR.enabled) {
@@ -1779,9 +1779,9 @@ emit(
     );
   }
 
-  // ==================================================
-  // Observer de subtítulos
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Observer de subtítulos
+  // KWComment ==================================================
 
   function installVisualObserver() {
     KWSR.visualObserver?.disconnect();
@@ -1793,7 +1793,7 @@ emit(
             return;
           }
 
-          /*
+          /* KWComment
            * No necesitamos reaccionar
            * a nuestra propia UI.
            */
@@ -1827,9 +1827,9 @@ emit(
       observer;
   }
 
-  // ==================================================
-  // Accesibilidad de controles
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Accesibilidad de controles
+  // KWComment ==================================================
 
   const CONTROL_NAMES = {
     "player-back-button":
@@ -1993,7 +1993,7 @@ emit(
 
     labelPlayerControls();
 
-    /*
+    /* KWComment
      * Sólo cambios de hijos directos.
      *
      * No:
@@ -2052,9 +2052,9 @@ emit(
     }
   }
 
-  // ==================================================
-  // Estado
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Estado
+  // KWComment ==================================================
 
   function setEnabled(value) {
     KWSR.enabled =
@@ -2210,9 +2210,9 @@ emit(
     );
   }
 
-  // ==================================================
-  // Controles de video
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Controles de video
+  // KWComment ==================================================
 
   function playPauseVideo() {
     const video =
@@ -2334,9 +2334,9 @@ emit(
     }
   }
 
-  // ==================================================
-  // Panel
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Panel
+  // KWComment ==================================================
 
   function createButton(
     text,
@@ -2617,9 +2617,9 @@ emit(
     }
   }
 
-  // ==================================================
-  // Atajos
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Atajos
+  // KWComment ==================================================
 
   function bindHotkeys() {
     KWSR.keyHandler =
@@ -2698,9 +2698,9 @@ emit(
     );
   }
 
-  // ==================================================
-  // Pantalla completa
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Pantalla completa
+  // KWComment ==================================================
 
   function installFullscreenWatcher() {
     KWSR.fullscreenHandler =
@@ -2718,9 +2718,9 @@ emit(
     );
   }
 
-  // ==================================================
-  // Destroy
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Destroy
+  // KWComment ==================================================
 
   function destroy() {
     clearTimeout(
@@ -2779,9 +2779,9 @@ emit(
     );
   }
 
-  // ==================================================
-  // Inicio
-  // ==================================================
+  // KWComment ==================================================
+  // KWComment Inicio
+  // KWComment ==================================================
 
   createLiveRegions();
   createPanel();

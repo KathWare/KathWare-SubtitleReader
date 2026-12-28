@@ -1,6 +1,6 @@
-// Mantiene disponibles los controles que el reproductor oculta por inactividad.
-// Cuando el foco está dentro del reproductor del video principal, despierta sus
-// controles y protege la visibilidad de las barras durante la navegación.
+// KWComment Mantiene disponibles los controles que el reproductor oculta por inactividad.
+// KWComment Cuando el foco está dentro del reproductor del video principal, despierta sus
+// KWComment controles y protege la visibilidad de las barras durante la navegación.
 (() => {
   const KWSR = window.KWSR;
   if (!KWSR || KWSR.keepAlive) return;
@@ -27,10 +27,10 @@
   function playerRoot(v) {
     if (!v) return null;
     const known = v.closest(ROOTS);
-    // A veces el video mismo se llama "video-player". Sus botones son hermanos,
-    // no hijos: seguimos buscando la caja que puede contener las dos cosas.
+    // KWComment A veces el video mismo se llama "video-player". Sus botones son hermanos,
+    // KWComment no hijos: seguimos buscando la caja que puede contener las dos cosas.
     if (known && known !== v && known !== document.body && known !== document.documentElement) return known;
-    // No confundir el contenedor inmediato del video con el que incluye la barra.
+    // KWComment No confundir el contenedor inmediato del video con el que incluye la barra.
     let hint = null;
     for (let el = v.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
       if (!el.matches(PLAYER_HINT)) continue;
@@ -65,7 +65,7 @@
       if (display === "none") display = knownDisplay.get(el);
       if (!display) continue;
       knownDisplay.set(el, display);
-      // Guardamos una foto pequeña del estilo. Al salir, devolvemos lo que había.
+      // KWComment Guardamos una foto pequeña del estilo. Al salir, devolvemos lo que había.
       pinned.set(el, { value: el.style.getPropertyValue(DISPLAY), priority: el.style.getPropertyPriority(DISPLAY) });
       el.style.setProperty(DISPLAY, display || "block");
       el.setAttribute(PIN, "");
@@ -81,8 +81,8 @@
 
   function refreshFocus() {
     if (focusRefresh) return;
-    // Tab primero suelta un botón y después llega al siguiente. Esperamos ese
-    // paso cortito para no apagar la barra en el medio del recorrido.
+    // KWComment Tab primero suelta un botón y después llega al siguiente. Esperamos ese
+    // KWComment paso cortito para no apagar la barra en el medio del recorrido.
     focusRefresh = requestAnimationFrame(() => {
       focusRefresh = 0;
       const v = video();
@@ -104,8 +104,8 @@
   function syncFocus(v, root) {
     let active = document.activeElement;
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-    // Nuestro panel también pertenece al video actual, aunque esté fuera de su
-    // caja. Elegir una voz no debe hacer desaparecer los controles de la película.
+    // KWComment Nuestro panel también pertenece al video actual, aunque esté fuera de su
+    // KWComment caja. Elegir una voz no debe hacer desaparecer los controles de la película.
     const ownControls = !!active?.closest("#kathware-overlay-root");
     const full = document.fullscreenElement;
     if (!S.extensionActiva || !document.hasFocus() || !v || !root || !active ||
@@ -122,8 +122,8 @@
     for (const bar of root.querySelectorAll(BARS)) {
       if (bar.querySelector(CONTROLS)) addPath(bar);
     }
-    // Si la barra no tiene una clase reconocida, al menos sostener el control
-    // que ya recibió el foco y sus envoltorios, sin abrir paneles cerrados.
+    // KWComment Si la barra no tiene una clase reconocida, al menos sostener el control
+    // KWComment que ya recibió el foco y sus envoltorios, sin abrir paneles cerrados.
     if (active.matches(CONTROLS)) addPath(active);
     setPinned(targets);
     observeFocus(root);
@@ -154,7 +154,7 @@
         (!focused && !force && !KWSR.platforms?.platformCapabilities?.(p)?.keepAlive)) return false;
 
     const now = performance.now();
-    // Un Tab puede generar keydown y focusin en el mismo momento.
+    // KWComment Un Tab puede generar keydown y focusin en el mismo momento.
     if (now - lastTickAt < (force ? 35 : 300)) return focused;
     const r = v.getBoundingClientRect();
     if (r.width < 20 || r.height < 20) return focused;
@@ -165,7 +165,7 @@
     if (focused || force || p === "vix") {
       const hit = document.elementFromPoint(x, y);
       const target = hit && root.contains(hit) && !hit.closest("#kathware-overlay-root") ? hit : v;
-      // El evento ya burbujea por el reproductor. No hay que reenviarlo a sus padres.
+      // KWComment El evento ya burbujea por el reproductor. No hay que reenviarlo a sus padres.
       if (hoveredRoot !== root) {
         fire(target, "mouseover", x, y);
         fire(root, "mouseenter", x, y);
@@ -174,7 +174,7 @@
       fire(target, "mousemove", x, y);
       fire(target, "pointermove", x, y);
     } else {
-      // Conservar los avisos periódicos para los renderizadores que ya los usaban.
+      // KWComment Conservar los avisos periódicos para los renderizadores que ya los usaban.
       for (const el of new Set([v, v.parentElement, root, document, window].filter(Boolean))) {
         for (const type of ["mousemove", "mouseover", "mouseenter", "pointermove"]) fire(el, type, x, y);
       }
@@ -188,8 +188,8 @@
   }, true);
   document.addEventListener("keydown", event => {
     if (!S.extensionActiva || !NAV_KEYS.has(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
-    // Antes del Tab despertamos la barra: así sus botones pueden ser el próximo
-    // destino. Shift+Tab pasa por el mismo camino y conserva su dirección normal.
+    // KWComment Antes del Tab despertamos la barra: así sus botones pueden ser el próximo
+    // KWComment destino. Shift+Tab pasa por el mismo camino y conserva su dirección normal.
     tick(true, event.key !== "Tab");
   }, true);
   document.addEventListener("fullscreenchange", () => {

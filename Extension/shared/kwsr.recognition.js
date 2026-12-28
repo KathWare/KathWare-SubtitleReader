@@ -1,4 +1,4 @@
-// Código compartido por la extensión y Accessibility Player. No elige plataformas.
+// KWComment Código compartido por la extensión y Accessibility Player. No elige plataformas.
 (function (global) {
   'use strict';
   const normalize = text => String(text || '').replace(/\s+/g, ' ').trim();
@@ -75,14 +75,14 @@
     if (config.model !== 'auto') return normalizeModel(config.model, config.provider);
     try {
       const available = await listModels(config.provider, key, signal, fetcher);
-      // No pasar automáticamente a un modelo de mayor costo o experimental.
+      // KWComment No pasar automáticamente a un modelo de mayor costo o experimental.
       const automatic = config.provider === 'gemini' ? ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'] : ['gpt-6.2-sol'];
       const selected = automatic.find(id => available.some(item => item.id === id));
       if (selected) return selected;
       const error = Error('No se encontró un modelo rápido compatible. Elegí uno de los modelos disponibles en Opciones avanzadas.');
       error.fatal = true; throw error;
     } catch (error) {
-      // Una clave puede autorizar generación pero restringir la consulta del catálogo.
+      // KWComment Una clave puede autorizar generación pero restringir la consulta del catálogo.
       if (error.status === 403) return modelOptions(config.provider)[0].id;
       throw error;
     }
@@ -97,7 +97,7 @@
     value.maxRequests = Math.floor(bounded(value.maxRequests, 1, 10000, 120));
     value.provider = value.provider === 'openai' ? 'openai' : 'gemini';
     value.language = value.language === 'eng' ? 'eng' : 'spa';
-    // Los identificadores escritos en la primera beta se migran a Automático.
+    // KWComment Los identificadores escritos en la primera beta se migran a Automático.
     value.model = input.modelSelectionVersion === 2 ? normalizeModel(value.model, value.provider) : 'auto';
     value.modelSelectionVersion = 2;
     value.regionMode = value.regionMode === 'manual' ? 'manual' : 'auto';
@@ -169,7 +169,7 @@
         const changed = prior && prior.text !== text;
         const sameActive = active && active.text === text && revision - active.revision < 5;
         const nearActive = active && distance(active.rect, rect) < .3 && revision - active.revision < 4;
-        // Un nombre o logo aislado no acredita por sí mismo un subtítulo.
+        // KWComment Un nombre o logo aislado no acredita por sí mismo un subtítulo.
         if (words < 3 && cy < .55 && !/[.!?¿¡…,]/.test(text) && !changed && !sameActive && !nearActive) continue;
         if (words === 1 && !/[.!?¿¡…,]/.test(text) && !sameActive && !nearActive && !changed) continue;
         const score = Math.min(1, confidence / 100) + Math.max(0, 1 - Math.abs(cx - .5) * 2) +
@@ -217,7 +217,7 @@
     const tracker = createSubtitleTracker();
     try {
       if (assets) {
-        // WASM incorporado al script del núcleo: funciona también desde file://.
+        // KWComment WASM incorporado al script del núcleo: funciona también desde file://.
         const offline = '\nconst kwsLanguages=' + JSON.stringify(assets.languages) + ';\n' +
           'const kwsFetch=self.fetch.bind(self);self.fetch=(url,options)=>{const match=String(url).match(/^https:\\/\\/kathware\\.invalid\\/kwsr-offline\\/(spa|eng)\\.traineddata\\.gz$/);' +
           'if(match)return Promise.resolve(new Response(Uint8Array.from(atob(kwsLanguages[match[1]]),c=>c.charCodeAt(0))));return kwsFetch(url,options);};\n';
@@ -252,7 +252,7 @@
     canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
     const context = canvas.getContext('2d');
     context.drawImage(drawable, x, y, width, height, 0, 0, canvas.width, canvas.height);
-    // Excluir los píxeles de controles y nuestra UI sin ocultar ni mover el foco.
+    // KWComment Excluir los píxeles de controles y nuestra UI sin ocultar ni mover el foco.
     context.fillStyle = '#000';
     for (const mask of masks) context.fillRect((mask.x - x) * scale, (mask.y - y) * scale, mask.width * scale, mask.height * scale);
     let image = canvas.toDataURL('image/png');

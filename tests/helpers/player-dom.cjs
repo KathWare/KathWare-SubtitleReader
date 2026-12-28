@@ -1,5 +1,5 @@
-// Una página de juguete para probar foco y botones sin abrir una plataforma.
-// Comprueba decisiones y eventos. No sustituye el dibujo real de Chrome ni NVDA.
+// KWComment Una página de juguete para probar foco y botones sin abrir una plataforma.
+// KWComment Comprueba decisiones y eventos. No sustituye el dibujo real de Chrome ni NVDA.
 const { fixture: captionFixture } = require('./selector-dom.cjs');
 
 function fixture({ repaired = false } = {}) {

@@ -1,3 +1,4 @@
+// KWComment MODULO: Comprueba la elección y recuperación de voces.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/tts.cjs');

@@ -1,5 +1,5 @@
-// Registro de renderizadores. No consulta hostname ni decide controles del sitio.
-// Cada perfil describe dónde está el texto y cómo se actualiza, no una plataforma.
+// KWComment Registro de renderizadores. No consulta hostname ni decide controles del sitio.
+// KWComment Cada perfil describe dónde está el texto y cómo se actualiza, no una plataforma.
 (() => {
   const KWSR = window.KWSR;
   if (!KWSR || KWSR.renderers) return;
@@ -68,7 +68,7 @@
       for (const selector of profile.selectors) {
         if (query(selector).some(node => KWSR.visual?.validFallbackNode?.(node))) return profile.id;
       }
-      // Mantener el lector entre cues vacíos, sólo si el contenedor ya fue validado.
+      // KWComment Mantener el lector entre cues vacíos, sólo si el contenedor ya fue validado.
       if (KWSR.state?.visualSelectorChoice?.source === profile.id &&
           profile.roots.some(selector => query(selector).some(node => KWSR.visual?.validFallbackNode?.(node)))) return profile.id;
     }

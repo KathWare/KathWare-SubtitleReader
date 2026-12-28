@@ -1,4 +1,4 @@
-// OCR real sobre píxeles, sin API keys ni servicios externos.
+// KWComment OCR real sobre píxeles, sin API keys ni servicios externos.
 const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
 const path=require('node:path');

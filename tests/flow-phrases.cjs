@@ -1,6 +1,6 @@
-// Casos del registro del 07/11/2026. Los tiempos entre actualizaciones se
-// simulan: el archivo recibido tiene pendingMs, no un reloj de cada mutación.
-// Se comprueba qué texto recibe la voz, no cuándo lo pronuncia NVDA.
+// KWComment Casos del registro del 07/11/2026. Los tiempos entre actualizaciones se
+// KWComment simulan: el archivo recibido tiene pendingMs, no un reloj de cada mutación.
+// KWComment Se comprueba qué texto recibe la voz, no cuándo lo pronuncia NVDA.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/live-captions.cjs');
@@ -109,8 +109,8 @@ test('a completed sentence timer cannot deliver after shutdown or a source switc
   }
 });
 
-// Segundo registro: las pausas breves no separan «IR» de «AHORA» ni
-// «HAY QUE SACAR LA» de «BASURA». No hay marcas manuales en ese archivo.
+// KWComment Segundo registro: las pausas breves no separan «IR» de «AHORA» ni
+// KWComment «HAY QUE SACAR LA» de «BASURA». No hay marcas manuales en ese archivo.
 test('the second Flow trace keeps the complete chore sentences separate from their successors', () => {
   const f = fixture();
   const intro = 'HOMERO, QUÉ TIERNO ERES.';

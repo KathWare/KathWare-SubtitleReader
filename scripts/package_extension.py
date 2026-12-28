@@ -41,8 +41,8 @@ def browser_manifest(manifest, target):
         gecko.setdefault("id", FIREFOX_ID)
         gecko.setdefault("strict_min_version", "140.0")
         manifest["browser_specific_settings"].setdefault("gecko_android", {"strict_min_version": "142.0"})
-        # La estable procesa localmente y no transmite datos. Las betas con IA
-        # declaran el envío optativo por separado, sin falsear esta declaración.
+        # KWComment La estable procesa localmente y no transmite datos. Las betas con IA
+        # KWComment declaran el envío optativo por separado, sin falsear esta declaración.
         collection = {"required": ["none"]}
         if manifest.get("options_ui", {}).get("page") == "recognition/settings.html":
             collection["optional"] = ["websiteContent", "authenticationInfo"]
@@ -92,7 +92,7 @@ def validate_manifest(manifest, source=SOURCE):
 
 
 def write_entry(archive, name, content):
-    # Fecha y permisos fijos: el mismo código produce el mismo ZIP.
+    # KWComment Fecha y permisos fijos: el mismo código produce el mismo ZIP.
     info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
     info.create_system = 3
     info.external_attr = 0o100644 << 16

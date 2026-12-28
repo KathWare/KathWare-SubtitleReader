@@ -1,3 +1,4 @@
+// KWComment MODULO: Comprueba comandos de la extensión y sus avisos.
 const {test}=require('node:test'), assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'../Extension/content',p),'utf8');
 function fixture(delayed=false){

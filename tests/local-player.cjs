@@ -1,3 +1,4 @@
+// KWComment MODULO: Valida la reproducción local y su integración con los lectores.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/local-player.cjs');

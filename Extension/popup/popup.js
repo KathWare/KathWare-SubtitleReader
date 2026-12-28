@@ -1,5 +1,5 @@
-// Configuración, compatibilidad y preparación de reportes de la pestaña actual.
-// El formulario de GitHub siempre queda para revisión y publicación del usuario.
+// KWComment Configuración, compatibilidad y preparación de reportes de la pestaña actual.
+// KWComment El formulario de GitHub siempre queda para revisión y publicación del usuario.
 document.addEventListener("DOMContentLoaded", () => {
   const api = typeof chrome !== "undefined" && chrome?.runtime ? chrome :
     typeof browser !== "undefined" && browser?.runtime ? browser : null;

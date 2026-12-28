@@ -1,6 +1,6 @@
-// KathWare SubtitleReader - Diagnóstico de Flow con dos marcas manuales.
-// El registro dura hasta 30 segundos y queda en memoria. No escucha el audio
-// ni intenta determinar cuándo habla NVDA: la segunda marca la hace la persona.
+// KWComment KathWare SubtitleReader - Diagnóstico de Flow con dos marcas manuales.
+// KWComment El registro dura hasta 30 segundos y queda en memoria. No escucha el audio
+// KWComment ni intenta determinar cuándo habla NVDA: la segunda marca la hace la persona.
 (() => {
   const KWSR = window.KWSR;
   if (!KWSR || KWSR.flowTiming) return;

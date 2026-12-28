@@ -1,9 +1,9 @@
-/* PARA UBICARTE
+/* KWComment PARA UBICARTE
    Este archivo define colores, tamaños y separación del popup.
    :root reúne los colores; :focus-visible marca dónde está el teclado.
    Cambiar estos estilos modifica la apariencia, no la lectura de subtítulos.
 */
-/* -----------------------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------------------
    KathWare SubtitleReader - popup.css
    Objetivo:
    - Popup limpio, legible y consistente en distintos tamaños.
@@ -11,7 +11,7 @@
    - UX: :focus-visible para teclado (sin “outline” molesto al click).
    ----------------------------------------------------------------------------- */
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Variables de tema
    ----------------------------------------------------------------- */
 :root {
@@ -28,12 +28,12 @@
 
   --focus: #000000;
 
-  /* Ajustes de forma/espaciado */
+  /* KWComment Ajustes de forma/espaciado */
   --radius: 6px;
   --pad: 0.5rem;
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Base
    ----------------------------------------------------------------- */
 body {
@@ -47,11 +47,11 @@ body {
   background-color: var(--bg);
   color: var(--fg);
 
-  /* En popups muy chicos evita que quede “apretado” */
+  /* KWComment En popups muy chicos evita que quede “apretado” */
   min-width: 320px;
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Header
    ----------------------------------------------------------------- */
 header {
@@ -66,7 +66,7 @@ h1 {
   margin: 0;
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Layout general
    ----------------------------------------------------------------- */
 main {
@@ -77,14 +77,14 @@ section {
   margin-bottom: 1.25rem;
 }
 
-/* Labels separados, bien “escaneables” */
+/* KWComment Labels separados, bien “escaneables” */
 label {
   display: block;
   font-weight: bold;
   margin-bottom: 0.5rem;
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Controles de formulario
    ----------------------------------------------------------------- */
 select,
@@ -102,13 +102,13 @@ button {
   box-sizing: border-box;
 }
 
-/* Textarea: permitir crecer, pero con base cómoda */
+/* KWComment Textarea: permitir crecer, pero con base cómoda */
 textarea {
   resize: vertical;
   min-height: 5.5rem;
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Botones
    ----------------------------------------------------------------- */
 button {
@@ -125,18 +125,18 @@ button:hover {
   background-color: var(--btn-bg-hover);
 }
 
-/* Feedback táctil / click */
+/* KWComment Feedback táctil / click */
 button:active {
   transform: translateY(1px);
 }
 
-/* Estado deshabilitado */
+/* KWComment Estado deshabilitado */
 button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Foco accesible
    - :focus como fallback
    - :focus-visible para teclado
@@ -149,7 +149,7 @@ a:focus {
   outline-offset: 2px;
 }
 
-/* Si el navegador soporta :focus-visible:
+/* KWComment Si el navegador soporta :focus-visible:
    evitamos outline cuando el foco vino por click */
 select:focus:not(:focus-visible),
 textarea:focus:not(:focus-visible),
@@ -158,12 +158,12 @@ a:focus:not(:focus-visible) {
   outline: none;
 }
 
-/* En teclado, además del outline, un toque de feedback visual */
+/* KWComment En teclado, además del outline, un toque de feedback visual */
 button:focus-visible {
   background-color: var(--btn-bg-focus);
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Checkbox
    Nota: si el HTML envuelve el input dentro del label,
    el target de click es más grande (bien).
@@ -174,7 +174,7 @@ label input[type="checkbox"] {
   vertical-align: middle;
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Footer / links
    ----------------------------------------------------------------- */
 footer {
@@ -197,20 +197,20 @@ footer a {
   text-decoration: underline;
 }
 
-/* Hover/focus en links */
+/* KWComment Hover/focus en links */
 footer a:hover,
 footer a:focus-visible {
   text-decoration: none;
 }
 
-/* -----------------------------------------------------------------
+/* KWComment -----------------------------------------------------------------
    Texto informativo / ayuda
    ----------------------------------------------------------------- */
 .info {
   font-size: 0.95rem;
   color: var(--muted);
 
-  /* Ajuste visual para que no quede pegado al header */
+  /* KWComment Ajuste visual para que no quede pegado al header */
   margin-top: -0.5rem;
   margin-bottom: 0.75rem;
 }

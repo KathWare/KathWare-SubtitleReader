@@ -17,7 +17,7 @@ async function setup(t, caption, shadow = false) {
     window.spoken=[];
     window.KWSR={state:{extensionActiva:true,effectiveFuente:'visual',currentVideo:video,modoNarradorGlobal:'lector'}, CFG:{},
       voice:{shouldReadNow:()=>true,leerTextoAccesible:text=>spoken.push(text)}};
-    // Sin KWSR.platforms: la detección no puede depender del sitio.
+    // KWComment Sin KWSR.platforms: la detección no puede depender del sitio.
   }, {caption,shadow});
   for (const file of ['core/kwsr.renderers.js','core/kwsr.visual.js','readers/kwsr.incremental.js']) {
     await page.addScriptTag({path:path.join(__dirname,'../Extension/content',file)});

@@ -1,4 +1,4 @@
-// KWSR_STABLE_ROOT debe apuntar al checkout de main que se va a empaquetar.
+// KWComment KWSR_STABLE_ROOT debe apuntar al checkout de main que se va a empaquetar.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

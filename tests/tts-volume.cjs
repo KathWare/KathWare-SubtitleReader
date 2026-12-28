@@ -1,3 +1,4 @@
+// KWComment MODULO: Prueba el control del volumen durante la lectura por voz.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/tts.cjs');

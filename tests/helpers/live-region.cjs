@@ -1,4 +1,4 @@
-// DOM y reloj para comprobar dónde se emiten los subtítulos sin simular NVDA.
+// KWComment DOM y reloj para comprobar dónde se emiten los subtítulos sin simular NVDA.
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');

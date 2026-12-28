@@ -1,41 +1,41 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.visual.js
-// -----------------------------------------------------------------------------
-//
-// QUÉ HACE ESTE ARCHIVO
-// ---------------------
-// Este módulo lee subtítulos VISUALES del DOM.
-//
-// Traducción simple:
-// - mira nodos de subtítulos en pantalla
-// - junta el texto visible
-// - evita basura / menús / duplicados
-// - le pasa el texto final a KWSR.voice
-//
-// Este archivo NO:
-// - usa textTracks
-// - habla por sí solo
-// - crea paneles
-//
-// -----------------------------------------------------------------------------
-//
-// IDEA GENERAL
-// ------------
-// Cada plataforma se porta distinto:
-//
-// - Disney: no hay que filtrar de más o no dispara nunca
-// - Netflix: re-renderiza mucho
-// - Max: a veces reparte el subtítulo en varios nodos
-//
-// Esta versión separa esos comportamientos.
-//
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.visual.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment 
+// KWComment QUÉ HACE ESTE ARCHIVO
+// KWComment ---------------------
+// KWComment Este módulo lee subtítulos VISUALES del DOM.
+// KWComment 
+// KWComment Traducción simple:
+// KWComment - mira nodos de subtítulos en pantalla
+// KWComment - junta el texto visible
+// KWComment - evita basura / menús / duplicados
+// KWComment - le pasa el texto final a KWSR.voice
+// KWComment 
+// KWComment Este archivo NO:
+// KWComment - usa textTracks
+// KWComment - habla por sí solo
+// KWComment - crea paneles
+// KWComment 
+// KWComment -----------------------------------------------------------------------------
+// KWComment 
+// KWComment IDEA GENERAL
+// KWComment ------------
+// KWComment Cada plataforma se porta distinto:
+// KWComment 
+// KWComment - Disney: no hay que filtrar de más o no dispara nunca
+// KWComment - Netflix: re-renderiza mucho
+// KWComment - Max: a veces reparte el subtítulo en varios nodos
+// KWComment 
+// KWComment Esta versión separa esos comportamientos.
+// KWComment 
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Busca subtítulos visibles, junta sus líneas y entrega el texto a la voz.
-// DOM = elementos de la página; observer = aviso cuando esos elementos cambian.
-// Buscá getGroupedLineCandidate para ViX y pollVisualTick para la lectura.
-//
+// KWComment PARA UBICARTE
+// KWComment Busca subtítulos visibles, junta sus líneas y entrega el texto a la voz.
+// KWComment DOM = elementos de la página; observer = aviso cuando esos elementos cambian.
+// KWComment Buscá getGroupedLineCandidate para ViX y pollVisualTick para la lectura.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -50,11 +50,11 @@
   let lastSelectorScan = -Infinity;
   let selectorVideo = null, selectorSource = "";
 
-  // Las políticas de texto se eligen por el renderizador detectado.
+  // KWComment Las políticas de texto se eligen por el renderizador detectado.
   const renderer = () => S.visualSelectorChoice?.source || 'generic';
-  // ---------------------------------------------------------------------------
-  // Evitar leer UI propia
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Evitar leer UI propia
+  // KWComment ---------------------------------------------------------------------------
   function isInsideKathWareUI(node) {
     try {
       const el = node?.nodeType === 1 ? node : node?.parentElement;
@@ -72,9 +72,9 @@
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Detectar menús de audio / idiomas / subtítulos
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Detectar menús de audio / idiomas / subtítulos
+  // KWComment ---------------------------------------------------------------------------
   function isLanguageMenuText(text) {
     const t = normalize(text);
     if (!t) return false;
@@ -104,9 +104,9 @@
     return false;
   }
 
-  // ---------------------------------------------------------------------------
-  // Filtro anti-basura
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Filtro anti-basura
+  // KWComment ---------------------------------------------------------------------------
   function looksLikeNoise(node, text) {
     const t = normalize(text);
     if (!t) return true;
@@ -129,9 +129,9 @@
     return false;
   }
 
-  // ---------------------------------------------------------------------------
-  // Ver visibilidad real
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Ver visibilidad real
+  // KWComment ---------------------------------------------------------------------------
   function isVisible(el) {
     try {
       if (!el || !(el instanceof Element)) return false;
@@ -155,9 +155,9 @@
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Selectores
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Selectores
+  // KWComment ---------------------------------------------------------------------------
   function getSelectors() {
     return getSelectorCandidates().map(candidate => candidate.selector);
   }
@@ -174,8 +174,8 @@
     }
   }
 
-  // Los bancos ajenos al sitio se validan antes de adoptarlos. Un nombre de
-  // clase coincidente en un artículo o en un menú no acredita un subtítulo.
+  // KWComment Los bancos ajenos al sitio se validan antes de adoptarlos. Un nombre de
+  // KWComment clase coincidente en un artículo o en un menú no acredita un subtítulo.
   function validFallbackNode(node, requireHint = true) {
     try {
       if (!isVisible(node) || isInsideKathWareUI(node)) return false;
@@ -204,17 +204,17 @@
     let nodes = getFreshNodesBySelector(candidate.selector);
     if (candidate.fallback) {
       nodes = nodes.filter(node => validFallbackNode(node));
-      // Algunos selectores de Video.js incluyen padres e hijos del mismo texto.
+      // KWComment Algunos selectores de Video.js incluyen padres e hijos del mismo texto.
       nodes = nodes.filter(node => !nodes.some(other => node !== other && node.contains(other)));
     }
     return readTextFromNodes(nodes, candidate.source);
   }
 
-  // ---------------------------------------------------------------------------
-  // Líneas visuales agrupadas (ViX / Lura)
-  // ---------------------------------------------------------------------------
-  // El contenedor usa clases dinámicas. La señal estable validada es estructural:
-  // todos sus hijos directos son <p> visibles con display: table.
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Líneas visuales agrupadas (ViX / Lura)
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment El contenedor usa clases dinámicas. La señal estable validada es estructural:
+  // KWComment todos sus hijos directos son <p> visibles con display: table.
   function getGroupedLineCandidate(source = renderer(), fallback = true, selector = '#video-player div > p, .lura-video-container div > p, [data-caption-lines] > p') {
     if (source !== "grouped-table") return null;
 
@@ -223,7 +223,7 @@
     for (const container of containers) {
       if (!isVisible(container) || isInsideKathWareUI(container)) continue;
       if (fallback && !validFallbackNode(container, false)) continue;
-      // Un padre transparente puede conservar dimensiones y texto en sus hijos.
+      // KWComment Un padre transparente puede conservar dimensiones y texto en sus hijos.
       let hidden = false;
       for (let el = container; el; el = el.parentElement || el.getRootNode?.().host) {
         const style = getComputedStyle(el);
@@ -241,8 +241,8 @@
       let valid = true;
 
       for (const line of children) {
-        // Lura puede conservar una segunda línea vacía/oculta entre subtítulos.
-        // Eso no invalida las otras líneas visibles del mismo grupo.
+        // KWComment Lura puede conservar una segunda línea vacía/oculta entre subtítulos.
+        // KWComment Eso no invalida las otras líneas visibles del mismo grupo.
         if (!isVisible(line)) continue;
 
         const text = normalize(line.innerText || line.textContent || "");
@@ -279,9 +279,9 @@
     return candidates[0] || null;
   }
 
-  // ---------------------------------------------------------------------------
-  // Clave del contenedor
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Clave del contenedor
+  // KWComment ---------------------------------------------------------------------------
   function containerKeyForNode(n) {
     try {
       const el = n?.nodeType === 1 ? n : n?.parentElement;
@@ -309,9 +309,9 @@
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Unir partes de texto
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Unir partes de texto
+  // KWComment ---------------------------------------------------------------------------
   function smartJoinLines(parts) {
     if (!parts || !parts.length) return "";
 
@@ -342,11 +342,11 @@
     return normalize(out);
   }
 
-  // ---------------------------------------------------------------------------
-  // Fingerprints
-  // ---------------------------------------------------------------------------
-  // Crea una versión comparable del texto: minúsculas y espacios uniformes.
-  // La huella (fingerprint) sirve para detectar repeticiones.
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Fingerprints
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Crea una versión comparable del texto: minúsculas y espacios uniformes.
+  // KWComment La huella (fingerprint) sirve para detectar repeticiones.
   function fpStrict(text) {
     return normalize(text)
       .replace(/\u00A0/g, " ")
@@ -356,8 +356,8 @@
       .toLowerCase();
   }
 
-  // Compara con más tolerancia: también ignora signos de puntuación.
-  // Por ejemplo, «Hola.» y «Hola» pueden representar el mismo subtítulo.
+  // KWComment Compara con más tolerancia: también ignora signos de puntuación.
+  // KWComment Por ejemplo, «Hola.» y «Hola» pueden representar el mismo subtítulo.
   function fpLoose(text) {
     return normalize(text)
       .replace(/\u00A0/g, " ")
@@ -369,9 +369,9 @@
       .toLowerCase();
   }
 
-  // ---------------------------------------------------------------------------
-  // Tiempo del video
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Tiempo del video
+  // KWComment ---------------------------------------------------------------------------
   function getVideoTimeSec() {
     try {
       const v = S.currentVideo || KWSR.video?.getMainVideo?.();
@@ -384,9 +384,9 @@
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Delta simple (para Max)
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Delta simple (para Max)
+  // KWComment ---------------------------------------------------------------------------
   function computeDelta(prevText, currText) {
     const prev = normalize(prevText);
     const curr = normalize(currText);
@@ -415,9 +415,9 @@
     return "";
   }
 
-  // ---------------------------------------------------------------------------
-  // Leer texto desde nodos
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Leer texto desde nodos
+  // KWComment ---------------------------------------------------------------------------
   function readTextFromNodes(nodes, p) {
     if (!nodes?.length) {
       return {
@@ -428,19 +428,19 @@
       };
     }
 
-    // -------------------------------------------------------------------------
-    // NETFLIX
-    // -------------------------------------------------------------------------
-    //
-    // Idea simple:
-    // - NO reconstruir desde spans internos
-    // - NO mezclar niveles distintos del DOM
-    // - tomar el texto FINAL del contenedor
-    //
-    // Esto evita que un subtítulo largo se lea dos veces por aparecer:
-    // - una vez en spans internos
-    // - y otra vez como bloque completo con <br>
-    // -------------------------------------------------------------------------
+    // KWComment -------------------------------------------------------------------------
+    // KWComment NETFLIX
+    // KWComment -------------------------------------------------------------------------
+    // KWComment 
+    // KWComment Idea simple:
+    // KWComment - NO reconstruir desde spans internos
+    // KWComment - NO mezclar niveles distintos del DOM
+    // KWComment - tomar el texto FINAL del contenedor
+    // KWComment 
+    // KWComment Esto evita que un subtítulo largo se lea dos veces por aparecer:
+    // KWComment - una vez en spans internos
+    // KWComment - y otra vez como bloque completo con <br>
+    // KWComment -------------------------------------------------------------------------
     if (p === "timedtext") {
       for (const n of nodes) {
         const el = n?.nodeType === 1 ? n : n?.parentElement;
@@ -452,15 +452,15 @@
 
         let raw = "";
         try {
-          // innerText suele respetar mejor los <br> y saltos visibles
+          // KWComment innerText suele respetar mejor los <br> y saltos visibles
           raw = cont.innerText || cont.textContent || "";
         } catch {}
 
         let text = normalize(raw);
         if (!text) continue;
 
-        // Unificar saltos de línea para que:
-        // "línea 1\nlínea 2" => "línea 1 línea 2"
+        // KWComment Unificar saltos de línea para que:
+        // KWComment "línea 1\nlínea 2" => "línea 1 línea 2"
         text = text.replace(/\s*\n+\s*/g, " ").replace(/\s+/g, " ").trim();
 
         if (!text) continue;
@@ -483,9 +483,9 @@
       };
     }
 
-    // -------------------------------------------------------------------------
-    // MAX
-    // -------------------------------------------------------------------------
+    // KWComment -------------------------------------------------------------------------
+    // KWComment MAX
+    // KWComment -------------------------------------------------------------------------
     if (p === "cue-rows") {
       const parts = [];
       let key = "";
@@ -526,9 +526,9 @@
       };
     }
 
-    // -------------------------------------------------------------------------
-    // DISNEY / RESTO
-    // -------------------------------------------------------------------------
+    // KWComment -------------------------------------------------------------------------
+    // KWComment DISNEY / RESTO
+    // KWComment -------------------------------------------------------------------------
     const parts = [];
     let key = "";
 
@@ -565,9 +565,9 @@
     };
   }
 
-  // ---------------------------------------------------------------------------
-  // Elegir selector
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Elegir selector
+  // KWComment ---------------------------------------------------------------------------
   function pickBestSelector(p, force = false) {
     const video = S.currentVideo || null;
     const src = String(video?.currentSrc || video?.src || "");
@@ -610,9 +610,9 @@
     return { status: "waiting", ...base };
   }
 
-  // ---------------------------------------------------------------------------
-  // Frenar observer
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Frenar observer
+  // KWComment ---------------------------------------------------------------------------
   function stopVisualObserver() {
     try {
       S.visualObserver?.disconnect?.();
@@ -626,9 +626,9 @@
     S.visualDirtyAt = 0;
   }
 
-  // ---------------------------------------------------------------------------
-  // Resetear memoria visual
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Resetear memoria visual
+  // KWComment ---------------------------------------------------------------------------
   function resetVisualDedupe() {
     lastSelectorScan = -Infinity;
     S.visualSelectorChoice = null;
@@ -658,9 +658,9 @@
     S.lastVisualSeen = "";
   }
 
-  // ---------------------------------------------------------------------------
-  // Programar lectura en próximo frame
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Programar lectura en próximo frame
+  // KWComment ---------------------------------------------------------------------------
   function requestVisualFrame(reasonNode) {
     if (S._visualScheduled) return;
 
@@ -672,9 +672,9 @@
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // Marcar cambios
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Marcar cambios
+  // KWComment ---------------------------------------------------------------------------
   function scheduleVisualRead(reasonNode) {
     if (S.effectiveFuente !== "visual") return;
     if (reasonNode && isInsideKathWareUI(reasonNode)) return;
@@ -684,9 +684,9 @@
     requestVisualFrame(reasonNode);
   }
 
-  // ---------------------------------------------------------------------------
-  // Iniciar visual
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Iniciar visual
+  // KWComment ---------------------------------------------------------------------------
   function startVisual() {
     const p = renderer();
 
@@ -747,11 +747,11 @@
     KWSR.overlay?.updateOverlayStatus?.();
   }
 
-  // ---------------------------------------------------------------------------
-  // TICK PRINCIPAL
-  // ---------------------------------------------------------------------------
-  // Revisa el subtítulo actual y decide si hay texto nuevo para leer.
-  // Puede llegar por un aviso de cambio o por la consulta periódica de respaldo.
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment TICK PRINCIPAL
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Revisa el subtítulo actual y decide si hay texto nuevo para leer.
+  // KWComment Puede llegar por un aviso de cambio o por la consulta periódica de respaldo.
   function pollVisualTick(fromObserver = false, reasonNode = null) {
     if (!KWSR.voice?.shouldReadNow?.()) return;
     if (S.effectiveFuente !== "visual") return;
@@ -792,15 +792,15 @@
 
     const { text = "", key = "", lineParts = [], lineCount = 0 } = visualResult || {};
 
-    // -------------------------------------------------------------------------
-    // SIN TEXTO → RESET
-    // -------------------------------------------------------------------------
+    // KWComment -------------------------------------------------------------------------
+    // KWComment SIN TEXTO → RESET
+    // KWComment -------------------------------------------------------------------------
     if (!text) {
       const emptyNow = performance.now();
       const p2 = renderer();
 
-      // Netflix a veces vacía el subtítulo un instante y lo vuelve a insertar igual.
-      // No liberamos el bloqueo de repetición enseguida o el mismo subtítulo entra como "nuevo".
+      // KWComment Netflix a veces vacía el subtítulo un instante y lo vuelve a insertar igual.
+      // KWComment No liberamos el bloqueo de repetición enseguida o el mismo subtítulo entra como "nuevo".
       if (p2 === "timedtext") {
         S._visualLastEmptyAt = emptyNow;
 
@@ -815,7 +815,7 @@
       S._visualCueActive = false;
       S._visualLastEmptyAt = emptyNow;
       if (p === "grouped-table") {
-        // Una frase idéntica después de un intervalo vacío es otro subtítulo.
+        // KWComment Una frase idéntica después de un intervalo vacío es otro subtítulo.
         S._visualLastStrict = "";
         S._visualLastLoose = "";
       }
@@ -845,9 +845,9 @@
       ? S._visualLastVideoTimeSec
       : null;
 
-    // =========================================================================
-    // DISNEY
-    // =========================================================================
+    // KWComment =========================================================================
+    // KWComment DISNEY
+    // KWComment =========================================================================
     if (renderer() === "hive") {
       const sameKey = key && key === (S._visualLastKey || "");
 
@@ -871,9 +871,9 @@
       return;
     }
 
-    // =========================================================================
-    // NETFLIX
-    // =========================================================================
+    // KWComment =========================================================================
+    // KWComment NETFLIX
+    // KWComment =========================================================================
     if (renderer() === "timedtext") {
       const settleMs = 120;
 
@@ -933,9 +933,9 @@
       return;
     }
 
-    // =========================================================================
-    // MAX
-    // =========================================================================
+    // KWComment =========================================================================
+    // KWComment MAX
+    // KWComment =========================================================================
     if (renderer() === "cue-rows") {
       const sameKey = key && key === (S._visualLastKey || "");
       const settleMs = 80;
@@ -1010,9 +1010,9 @@
       return;
     }
 
-    // =========================================================================
-    // GENERIC
-    // =========================================================================
+    // KWComment =========================================================================
+    // KWComment GENERIC
+    // KWComment =========================================================================
     if (sameExactish) return;
 
     S._visualLastText = text;
@@ -1026,9 +1026,9 @@
     KWSR.voice?.leerTextoAccesible?.(text);
   }
 
-  // ---------------------------------------------------------------------------
-  // Re-evaluar selector
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Re-evaluar selector
+  // KWComment ---------------------------------------------------------------------------
   function visualReselectTick() {
     const p = renderer();
     const next = pickBestSelector(p, true);
@@ -1039,9 +1039,9 @@
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Export público
-  // ---------------------------------------------------------------------------
+  // KWComment ---------------------------------------------------------------------------
+  // KWComment Export público
+  // KWComment ---------------------------------------------------------------------------
   KWSR.visual = {
     validFallbackNode,
     startVisual,

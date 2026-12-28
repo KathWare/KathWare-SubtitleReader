@@ -1,4 +1,4 @@
-// El motor de juguete nos avisa cuándo termina cada frase. No reproduce audio.
+// KWComment El motor de juguete nos avisa cuándo termina cada frase. No reproduce audio.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {fixture}=require('./helpers/tts.cjs');

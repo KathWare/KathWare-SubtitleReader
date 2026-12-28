@@ -1,49 +1,49 @@
-// -----------------------------------------------------------------------------
-// KathWare SubtitleReader - kwsr.overlay.js
-// -----------------------------------------------------------------------------
-//
-// Este módulo crea la UI flotante (overlay) dentro de la página:
-//
-// 1) "Pill" (botón redondo) con texto "KW"
-//    - Sirve para abrir/cerrar el panel
-//
-// 2) "Panel" (caja)
-//    - Muestra estado (ON/OFF, modo, plataforma, motor efectivo)
-//    - Muestra el último subtítulo leído (solo feedback visual)
-//    - Este archivo agrega el ajuste de modo; ttsSettings suma voz y velocidad.
-//    - Modo de lectura: desactivado / sintetizador / lector.
-//
-//    - Incluye controles accesibles del reproductor (play/pause/seek/vol/etc.)
-//
-// IMPORTANTE (creación cuando hace falta):
-// - Este overlay NO se crea automáticamente al cargar la página.
-// - Se crea recién cuando el pipeline llama a ensureOverlay() (cuando el usuario activa ON).
-//
-// DECISIÓN IMPORTANTE (para evitar confusión / bugs):
-// - NO hay selector TRACK/VISUAL en el overlay.
-// - NO hay selector de pista (trackIndex).
-// - El motor se elige en pipeline automáticamente (TRACK si es usable, si no VISUAL).
-//
-// ACCESIBILIDAD:
-// - Botones con aria-label.
-// - Panel simple, controlable por teclado.
-// - No interferimos cuando el usuario está escribiendo (inputs/textarea/etc.).
-//
-// SEGURIDAD (MV3 / recarga de extensión):
-// - A veces Chrome invalida el "contexto" del content-script si la extensión se recarga
-//   pero la pestaña NO se recargó.
-// - Blindamos los handlers con safeExtCall() y mostramos un toast.
-//
-// NOTA SOBRE "NO LEERNOS A NOSOTROS":
-// - Todo el overlay vive dentro de #kathware-overlay-root.
-// - El motor VISUAL debe excluir este root para NO auto-leerse.
-// -----------------------------------------------------------------------------
+// KWComment -----------------------------------------------------------------------------
+// KWComment KathWare SubtitleReader - kwsr.overlay.js
+// KWComment -----------------------------------------------------------------------------
+// KWComment 
+// KWComment Este módulo crea la UI flotante (overlay) dentro de la página:
+// KWComment 
+// KWComment 1) "Pill" (botón redondo) con texto "KW"
+// KWComment    - Sirve para abrir/cerrar el panel
+// KWComment 
+// KWComment 2) "Panel" (caja)
+// KWComment    - Muestra estado (ON/OFF, modo, plataforma, motor efectivo)
+// KWComment    - Muestra el último subtítulo leído (solo feedback visual)
+// KWComment    - Este archivo agrega el ajuste de modo; ttsSettings suma voz y velocidad.
+// KWComment    - Modo de lectura: desactivado / sintetizador / lector.
+// KWComment 
+// KWComment    - Incluye controles accesibles del reproductor (play/pause/seek/vol/etc.)
+// KWComment 
+// KWComment IMPORTANTE (creación cuando hace falta):
+// KWComment - Este overlay NO se crea automáticamente al cargar la página.
+// KWComment - Se crea recién cuando el pipeline llama a ensureOverlay() (cuando el usuario activa ON).
+// KWComment 
+// KWComment DECISIÓN IMPORTANTE (para evitar confusión / bugs):
+// KWComment - NO hay selector TRACK/VISUAL en el overlay.
+// KWComment - NO hay selector de pista (trackIndex).
+// KWComment - El motor se elige en pipeline automáticamente (TRACK si es usable, si no VISUAL).
+// KWComment 
+// KWComment ACCESIBILIDAD:
+// KWComment - Botones con aria-label.
+// KWComment - Panel simple, controlable por teclado.
+// KWComment - No interferimos cuando el usuario está escribiendo (inputs/textarea/etc.).
+// KWComment 
+// KWComment SEGURIDAD (MV3 / recarga de extensión):
+// KWComment - A veces Chrome invalida el "contexto" del content-script si la extensión se recarga
+// KWComment   pero la pestaña NO se recargó.
+// KWComment - Blindamos los handlers con safeExtCall() y mostramos un toast.
+// KWComment 
+// KWComment NOTA SOBRE "NO LEERNOS A NOSOTROS":
+// KWComment - Todo el overlay vive dentro de #kathware-overlay-root.
+// KWComment - El motor VISUAL debe excluir este root para NO auto-leerse.
+// KWComment -----------------------------------------------------------------------------
 
-// PARA UBICARTE
-// Construye el panel flotante y el botón KW dentro de la página.
-// overlay = panel sobre la página; foco = elemento que recibe el teclado.
-// ensureOverlay crea el panel; playerUIRules decide si hace falta su barra.
-//
+// KWComment PARA UBICARTE
+// KWComment Construye el panel flotante y el botón KW dentro de la página.
+// KWComment overlay = panel sobre la página; foco = elemento que recibe el teclado.
+// KWComment ensureOverlay crea el panel; playerUIRules decide si hace falta su barra.
+// KWComment 
 
 (() => {
   const KWSR = window.KWSR;
@@ -52,7 +52,7 @@
   const S = KWSR.state;
   const CFG = KWSR.CFG;
 
-  // Helpers básicos (si utils no está por alguna razón, ponemos fallback)
+  // KWComment Helpers básicos (si utils no está por alguna razón, ponemos fallback)
   const clamp = KWSR.utils?.clamp || ((n, min, max) => Math.min(max, Math.max(min, n)));
   const isTyping =
     KWSR.utils?.isTyping ||
@@ -65,9 +65,9 @@
       return false;
     });
 
-  // -----------------------------------------------------------------------------
-  // 1) Manejo de error: "Extension context invalidated"
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 1) Manejo de error: "Extension context invalidated"
+  // KWComment -----------------------------------------------------------------------------
   function isContextInvalidatedError(err) {
     const msg = String(err?.message || err || "");
     return (
@@ -83,14 +83,14 @@
       KWSR.toast?.notify?.("⚠️ La extensión se recargó. Recargá la página (F5) y probá de nuevo.");
     } catch {}
 
-    // Ocultamos UI para evitar interacción con un content-script “zombie”
+    // KWComment Ocultamos UI para evitar interacción con un content-script “zombie”
     try { if (S.overlayPanel) S.overlayPanel.style.display = "none"; } catch {}
     try { if (S.overlayRoot)  S.overlayRoot.style.display  = "none"; } catch {}
   }
 
   function safeExtCall(fn) {
     try {
-      // En MV3: si chrome.runtime existe pero runtime.id no, suele ser invalidación
+      // KWComment En MV3: si chrome.runtime existe pero runtime.id no, suele ser invalidación
       if (typeof chrome !== "undefined" && chrome?.runtime && !chrome.runtime.id) {
         throw new Error("Extension context invalidated.");
       }
@@ -104,16 +104,16 @@
     }
   }
 
-  // -----------------------------------------------------------------------------
-  // 2) Construcción del overlay (root + panel + pill)
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 2) Construcción del overlay (root + panel + pill)
+  // KWComment -----------------------------------------------------------------------------
   function ensureOverlay() {
     if (S.overlayRoot) {
       mountOverlay();
       return;
     }
 
-    // Root: contenedor fijo, arriba de todo (zIndex máximo)
+    // KWComment Root: contenedor fijo, arriba de todo (zIndex máximo)
     const root = document.createElement("div");
     root.id = "kathware-overlay-root";
     Object.assign(root.style, {
@@ -125,7 +125,7 @@
       display: "none"
     });
 
-    // Panel
+    // KWComment Panel
     const panel = document.createElement("div");
     panel.id = "kathware-overlay-panel";
     Object.assign(panel.style, {
@@ -140,7 +140,7 @@
       backdropFilter: "blur(6px)"
     });
 
-    // Status
+    // KWComment Status
     const status = document.createElement("div");
     Object.assign(status.style, {
       opacity: ".92",
@@ -148,7 +148,7 @@
       marginBottom: "8px"
     });
 
-    // Texto: último subtítulo leído (feedback visual)
+    // KWComment Texto: último subtítulo leído (feedback visual)
     const text = document.createElement("div");
     text.setAttribute("aria-label", "Último subtítulo detectado");
     Object.assign(text.style, {
@@ -160,7 +160,7 @@
       background: "rgba(255,255,255,0.10)"
     });
 
-    // Row: modo de lectura (único setting expuesto)
+    // KWComment Row: modo de lectura (único setting expuesto)
     const settingsRow = document.createElement("div");
     Object.assign(settingsRow.style, {
       display: "grid",
@@ -190,7 +190,7 @@
 
     settingsRow.append(modoLabel, modoSelect);
 
-    // Ayuda hotkeys (texto fijo, no interactivo)
+    // KWComment Ayuda hotkeys (texto fijo, no interactivo)
     const hotkeys = document.createElement("div");
     hotkeys.setAttribute("aria-label", "Atajos de teclado");
     Object.assign(hotkeys.style, {
@@ -202,7 +202,7 @@
     hotkeys.textContent =
       "Atajos: Alt+Shift+K (ON/OFF) · Alt+Shift+L (cambiar modo) · Alt+Shift+O (abrir/cerrar panel)";
 
-    // Controles del reproductor (botones)
+    // KWComment Controles del reproductor (botones)
     const controlsRow = document.createElement("div");
     controlsRow.id = "kwsr-fallback-player-controls";
     Object.assign(controlsRow.style, {
@@ -227,7 +227,7 @@
       });
       b.addEventListener("click", onClick);
       b.addEventListener("keydown", (e) => {
-        // Enter/Espacio activan (a veces sitios interceptan space raro)
+        // KWComment Enter/Espacio activan (a veces sitios interceptan space raro)
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           try { b.click(); } catch {}
@@ -236,9 +236,9 @@
       return b;
     };
 
-    // Nota: CFG.seekBig/seekSmall deberían existir en CFG default.
-    // Si no existen, esto devuelve NaN -> seekBy lo clampa, pero igual no mueve.
-    // (Micro-fix opcional: setear defaults en CFG al cargar.)
+    // KWComment Nota: CFG.seekBig/seekSmall deberían existir en CFG default.
+    // KWComment Si no existen, esto devuelve NaN -> seekBy lo clampa, pero igual no mueve.
+    // KWComment (Micro-fix opcional: setear defaults en CFG al cargar.)
     const btnPlay  = mkBtn("▶️", () => S.currentVideo?.play?.(), "Reproducir");
     const btnPause = mkBtn("⏸️", () => S.currentVideo?.pause?.(), "Pausar");
     const btnBack  = mkBtn("⏪", () => seekBy(-CFG.seekBig), "Atrasar 10 segundos");
@@ -249,10 +249,10 @@
 
     controlsRow.append(btnPlay, btnPause, btnBack, btnFwd, btnMute, btnFull);
 
-    // Composición del panel (orden: status -> texto -> modo -> hotkeys -> controles)
+    // KWComment Composición del panel (orden: status -> texto -> modo -> hotkeys -> controles)
     panel.append(status, text, settingsRow, hotkeys, controlsRow, btnClose);
 
-    // Pill
+    // KWComment Pill
     const pill = document.createElement("button");
     pill.type = "button";
     pill.setAttribute("aria-label", "Abrir KathWare SubtitleReader");
@@ -277,7 +277,7 @@
 
     root.append(panel, pill);
 
-    // Guardamos referencias
+    // KWComment Guardamos referencias
     S.overlayRoot = root;
     S.overlayPanel = panel;
     S.overlayPill = pill;
@@ -286,17 +286,17 @@
     S.overlayModoSelect = modoSelect;
     mountOverlay();
 
-    // -----------------------------------------------------------------------------
-    // 3) Listener de modo (blindado con safeExtCall)
-    // -----------------------------------------------------------------------------
+    // KWComment -----------------------------------------------------------------------------
+    // KWComment 3) Listener de modo (blindado con safeExtCall)
+    // KWComment -----------------------------------------------------------------------------
     modoSelect.addEventListener("change", () => {
       safeExtCall(() => {
         S.modoNarradorGlobal = modoSelect.value;
 
-        // Persistimos para popup / próximas cargas
+        // KWComment Persistimos para popup / próximas cargas
         try { KWSR.api?.storage?.local?.set?.({ modoNarrador: S.modoNarradorGlobal }); } catch {}
 
-        // El cambio de salida cancela también cualquier reintento de la anterior.
+        // KWComment El cambio de salida cancela también cualquier reintento de la anterior.
         try { KWSR.voice?.detenerLectura?.(); } catch {}
         if (S.extensionActiva && S.modoNarradorGlobal === "lector") {
           try { KWSR.voice?.prepareLiveRegion?.(); } catch {}
@@ -307,13 +307,13 @@
     });
   }
 
-  // -----------------------------------------------------------------------------
-  // 3) Mostrar / ocultar overlay y panel
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 3) Mostrar / ocultar overlay y panel
+  // KWComment -----------------------------------------------------------------------------
   function mountOverlay() {
     const root = S.overlayRoot;
     if (!root) return;
-    // Un overlay fuera del elemento fullscreen queda detrás de la capa superior que usa el navegador.
+    // KWComment Un overlay fuera del elemento fullscreen queda detrás de la capa superior que usa el navegador.
     const fullscreen = document.fullscreenElement;
     const host = fullscreen && !fullscreen.matches("video,audio")
       ? fullscreen : document.documentElement;
@@ -342,7 +342,7 @@
 
     const str = String(t ?? "");
 
-    // Si no querés feedback visual, poné CFG.overlayShowText = false
+    // KWComment Si no querés feedback visual, poné CFG.overlayShowText = false
     if (CFG.overlayShowText === false) {
       S.overlayText.textContent = "";
       return;
@@ -350,13 +350,13 @@
 
     S.overlayText.textContent = str;
 
-    // Si querés abrir panel al llegar subtítulos:
+    // KWComment Si querés abrir panel al llegar subtítulos:
     if (CFG.autoOpenPanelOnSubs && str.trim()) setPanelOpen(true);
   }
 
-  // -----------------------------------------------------------------------------
-  // 4) Status (simple y “verdadero”)
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 4) Status (simple y “verdadero”)
+  // KWComment -----------------------------------------------------------------------------
   function updateOverlayStatus() {
     if (!S.overlayRoot) return;
     mountOverlay();
@@ -370,7 +370,7 @@
       S.modoNarradorGlobal === "lector" ? "🧏" :
       S.modoNarradorGlobal === "sintetizador" ? "🗣️" : "🙊";
 
-    // Motor efectivo (info, no editable desde overlay)
+    // KWComment Motor efectivo (info, no editable desde overlay)
     const engine =
       (S.effectiveFuente === "track") ? "🎛️ TRACK" :
       (S.effectiveFuente === "visual") ? "👀 VISUAL" :
@@ -383,17 +383,17 @@
     S.overlayStatus.textContent = `${enabled} ${modeEmoji} | ${engine} | ${label}`;
   }
 
-  // -----------------------------------------------------------------------------
-  // 5) “API” que el pipeline espera (compat): no rompemos llamadas viejas
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 5) “API” que el pipeline espera (compat): no rompemos llamadas viejas
+  // KWComment -----------------------------------------------------------------------------
   function updateOverlayTracksList() {
-    // Ya NO hay selector de pista.
-    // Dejamos esta función como “compat” para que pipeline pueda llamarla sin romper.
+    // KWComment Ya NO hay selector de pista.
+    // KWComment Dejamos esta función como “compat” para que pipeline pueda llamarla sin romper.
   }
 
-  // -----------------------------------------------------------------------------
-  // 6) Helpers del reproductor (botones + hotkeys)
-  // -----------------------------------------------------------------------------
+  // KWComment -----------------------------------------------------------------------------
+  // KWComment 6) Helpers del reproductor (botones + hotkeys)
+  // KWComment -----------------------------------------------------------------------------
   function seekBy(delta) {
     const v = S.currentVideo;
     if (!v) return;
@@ -417,8 +417,8 @@
     const v = S.currentVideo;
     if (!v) return;
 
-    // Usar el contenedor existente conserva controles y anuncios en el mismo
-    // ámbito. No envolver ni mover el video de una plataforma.
+    // KWComment Usar el contenedor existente conserva controles y anuncios en el mismo
+    // KWComment ámbito. No envolver ni mover el video de una plataforma.
     const root = KWSR.keepAlive?.playerRoot?.(v);
     const target = root && root !== v && root.contains(v) &&
       !/^(HTML|BODY|VIDEO|AUDIO|IFRAME|OBJECT|EMBED|CANVAS|IMG)$/.test(root.tagName) &&
@@ -462,12 +462,12 @@
     if (!S.extensionActiva) return false;
     if (isTyping()) return false;
 
-    // No chocamos con combinaciones del sistema/lectores
+    // KWComment No chocamos con combinaciones del sistema/lectores
     if (e.ctrlKey || e.altKey || e.metaKey) return false;
 
     const panelOpen = S.overlayPanel && S.overlayPanel.style.display !== "none";
 
-    // Player hotkeys solo si el panel está abierto, salvo plataformas “difíciles”
+    // KWComment Player hotkeys solo si el panel está abierto, salvo plataformas “difíciles”
     const p = KWSR.platforms?.getPlatform?.() || "generic";
     const caps = KWSR.platforms?.platformCapabilities?.(p) || { nonAccessibleFixes: false };
     if (!panelOpen && !caps.nonAccessibleFixes) return false;
@@ -509,13 +509,13 @@
     return false;
   }
 
-  // Export público
+  // KWComment Export público
   KWSR.overlay = {
     ensureOverlay,
     setOverlayVisible,
     setPanelOpen,
     updateOverlayText,
-    updateOverlayTracksList, // compat
+    updateOverlayTracksList, // KWComment compat
     updateOverlayStatus,
     handlePlayerHotkeys
   };

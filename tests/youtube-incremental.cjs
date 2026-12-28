@@ -1,6 +1,6 @@
-// Reproduce subtítulos de YouTube con un reloj controlado. Comprueba la entrega
-// a la capa de voz; el resultado auditivo de NVDA/TTS requiere una prueba real.
-// Ejecutar: node --test tests/youtube-incremental.cjs
+// KWComment Reproduce subtítulos de YouTube con un reloj controlado. Comprueba la entrega
+// KWComment a la capa de voz; el resultado auditivo de NVDA/TTS requiere una prueba real.
+// KWComment Ejecutar: node --test tests/youtube-incremental.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./helpers/live-captions.cjs');
@@ -125,8 +125,8 @@ test('resetting YouTube cancels delivery and empty-gap timers', () => {
   assert.deepEqual(f.texts(), []);
 });
 
-// Secuencia recibida de un tutorial de guitarra. El registro no incluye
-// tiempos entre actualizaciones: los intervalos de este ensayo son simulados.
+// KWComment Secuencia recibida de un tutorial de guitarra. El registro no incluye
+// KWComment tiempos entre actualizaciones: los intervalos de este ensayo son simulados.
 test('the complete guitar trace keeps its words once across rolling lines', () => {
   const f = setup();
   const samples = [
