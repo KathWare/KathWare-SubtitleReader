@@ -1,5 +1,9 @@
 # Stable 3.0.0 · Edge package and Firefox readiness (18 Dec 2026)
 
+## Estado actualizado al 28/12/2026
+
+Microsoft confirmó la publicación de 3.0.0 en [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jhehdhlbbdeohhnkoalbiblnldjkoacd). El seguimiento de presentación está cerrado. Las pruebas físicas con Edge y NVDA y la adaptación para Firefox siguen pendientes. Las notas siguientes conservan el estado técnico previo al envío.
+
 Base: main commit 4a91e94a926024b209a962f218070f50f8a3bb5f. Do not use 3.1.0-beta for store submission.
 
 ## Edge

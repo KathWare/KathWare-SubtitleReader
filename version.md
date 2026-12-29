@@ -2,6 +2,12 @@
 
 **Autora:** Katherine Vargas
 
+## 28/12/2026 — publicación en Microsoft Edge
+
+Microsoft confirmó la publicación de la versión **3.0.0** en [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jhehdhlbbdeohhnkoalbiblnldjkoacd). Chrome Web Store sigue disponible. Firefox continúa pendiente de adaptación y validación.
+
+Este cambio registra la distribución. El código de la extensión, el manifiesto y los ZIP permanecen sin modificaciones.
+
 ## 3.0.0 estable — 17/11/2026, actualizada el 26/11/2026
 
 Dejé la estable en `main` y mantengo `3.0.0-beta` para continuar el desarrollo.

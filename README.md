@@ -1,7 +1,7 @@
 # KathWare SubtitleReader
 
 **Autora:** Katherine Vargas · [KathWare](https://kathware.com.ar)
-**Versión estable preparada:** 3.0.0 · **Revisión:** 26/11/2026
+**Versión estable:** 3.0.0 · **Revisión:** 28/12/2026
 
 Desarrollé SubtitleReader para escuchar los subtítulos de las plataformas de
 video con un lector de pantalla o con las voces del navegador. También agregué
@@ -10,7 +10,7 @@ controles accesibles para los reproductores que todavía los necesitan.
 ## Descargas y versiones
 
 - **Chrome:** [instalar desde Chrome Web Store](https://chrome.google.com/webstore/detail/mbdjoamfljkbajlppfpahibnfjdiecbe/).
-- **Edge:** [kathware-subtitlereader-edge.zip](dist/kathware-subtitlereader-edge.zip?raw=true) — paquete 3.0.0 preparado para revisión y pruebas; no afirma publicación en Edge Add-ons.
+- **Edge:** [instalar desde Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jhehdhlbbdeohhnkoalbiblnldjkoacd) — versión 3.0.0 publicada. El [ZIP estable](dist/kathware-subtitlereader-edge.zip?raw=true) se conserva como paquete de distribución.
 - **Firefox:** adaptación y validación pendientes; no hay ZIP listo para presentar.
 - [Todos los paquetes y su estado](dist/README.md) · [Código estable](Extension/) · [Beta 3.1.0](https://github.com/KathWare/KathWare-SubtitleReader/tree/3.1.0-beta).
 
@@ -253,7 +253,7 @@ detección de idiomas y las funciones experimentales que siguen en beta.
 
 [Historial de versiones](version.md) · [Licencia](LICENSE.md) ·
 [Sitio del proyecto](https://kathware.com.ar/subtitlereader/) ·
-[Ficha en Chrome Web Store](https://chrome.google.com/webstore/detail/mbdjoamfljkbajlppfpahibnfjdiecbe/)
+[Chrome Web Store](https://chrome.google.com/webstore/detail/mbdjoamfljkbajlppfpahibnfjdiecbe/) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jhehdhlbbdeohhnkoalbiblnldjkoacd)
 
 
 ## Ramas del proyecto
