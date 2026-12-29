@@ -83,6 +83,24 @@ test('real Tab navigation and one activation per Enter/Space on custom buttons',
   assert.equal(await p.evaluate(() => KWSR.state.currentVideo.muted), false);
 });
 
+// KWComment Con el panel abierto, Espacio debe llegar al control del sitio aunque se muestre el reproductor alternativo.
+for (const role of ['switch', 'checkbox', 'radio']) {
+  test(`Space activates the focused ${role} while the fallback is visible`, async t => {
+    const p = await fixture(t, `<div id="cc" role="${role}" tabindex="0" aria-checked="false">Subtítulos</div>`, 'generic');
+    const control = p.locator('#cc');
+    await control.evaluate(el => el.addEventListener('keydown', e => {
+      if (e.key !== ' ' || e.defaultPrevented) return;
+      e.preventDefault();
+      el.setAttribute('aria-checked', 'true');
+    }));
+    await p.locator('#before').focus();
+    await tabToControl(p);
+    assert.equal(await p.locator('#kwsr-fallback-player-controls').isVisible(), true);
+    await p.keyboard.press('Space');
+    assert.equal(await control.getAttribute('aria-checked'), 'true');
+  });
+}
+
 test('containers, captions, sliders, disabled and hidden controls are untouched', async t => {
   const p = await fixture(t, `<div id="wrapper" data-testid="player-controls"><button data-testid="play-btn"></button></div>
     <p id="caption" data-testid="subtitle">Texto original</p><div id="slider" role="slider" tabindex="-1"></div>
