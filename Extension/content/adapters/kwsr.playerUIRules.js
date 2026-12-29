@@ -33,6 +33,10 @@
     "#kwsr-live-region," +
     "#kathware-live-region";
 
+  const KEYBOARD_CONTROLS =
+    "button,input,select,textarea,a[href],[role='button'],[role='slider']," +
+    "[role='switch'],[role='checkbox'],[role='radio']";
+
   let observer = null;
   let scheduled = false;
   let lastAccessibleState = null;
@@ -89,7 +93,7 @@
       if (el.matches(":disabled") || el.closest('[aria-disabled="true"]')) return false;
       // KWComment role no hace enfocable a un div; tabindex=-1 también excluye botones.
       if (el.tabIndex < 0) return false;
-      return el.matches("button,input,select,textarea,a[href],[role='button'],[role='slider'],[role='switch'],[role='checkbox'],[role='radio']");
+      return el.matches(KEYBOARD_CONTROLS);
     } catch {
       return false;
     }
@@ -334,7 +338,7 @@
     KWSR.overlay.handlePlayerHotkeys = (event) => {
       // KWComment Dejar Enter/Espacio/flechas a los controles enfocados, incluso cuando
       // KWComment el resto del reproductor todavía necesita el fallback.
-      if (event?.defaultPrevented || event?.target?.closest?.("button,a[href],input,select,textarea,[role='button'],[role='slider'],[role='menuitem'],[contenteditable='true']")) return false;
+      if (event?.defaultPrevented || event?.target?.closest?.(KEYBOARD_CONTROLS + ",[role='menuitem'],[contenteditable='true']")) return false;
       const key = String(event?.key || "").toLowerCase();
       if (/^arrow(left|right|up|down)$/.test(key)) {
         const v = S.currentVideo || KWSR.video?.getMainVideo?.();
